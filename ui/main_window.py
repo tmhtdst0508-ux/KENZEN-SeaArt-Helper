@@ -1,5 +1,5 @@
 """
-Main Window for KENZEN SeaArt Helper v5.0.1
+Main Window for KENZEN SeaArt Helper v5.3.0
 Coordinates all 8 tabs (including Gacha!), cross-tab signals, cooldown locks,
 prompt transfer dialogs (Overwrite/Append/Cancel), and NUKE full reset.
 """
@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
     QApplication, QMessageBox
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon, QScreen
+from PySide6.QtGui import QIcon, QScreen, QTextCursor
 
 from ..core.db_manager import DBManager
 from ..core.config_manager import ConfigManager
@@ -44,7 +44,7 @@ class MainWindow(QMainWindow):
         self.gemini_api = GeminiAPI(self.config.get_setting("GeminiAPIKey", ""), self.db)
 
         # 2. Main Cockpit Setup
-        self.setWindowTitle("KENZEN SeaArt Helper v5.2.0")
+        self.setWindowTitle("KENZEN SeaArt Helper v5.3.0")
         self.resize(920, 680)
         self.setStyleSheet(MAIN_STYLESHEET)
 
@@ -150,7 +150,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         total_tags = sum(len(tags) for tags in self.db._tags_by_category_cache.values())
         total_cats = len(self.db.get_categories())
-        self.status_bar.showMessage(f"KENZEN SeaArt Helper v5.2.0 - Ready ({total_cats} Categories / {total_tags:,} Tags Loaded)")
+        self.status_bar.showMessage(f"KENZEN SeaArt Helper v5.3.0 - Ready ({total_cats} Categories / {total_tags:,} Tags Loaded)")
 
         # Global Shortcuts (Window-level context so they work across all tabs and focused inputs):
         # Ctrl+Shift+P for inserting Positive Prompt from any tab
@@ -315,13 +315,16 @@ class MainWindow(QMainWindow):
 
     def on_positive_to_cockpit_beginning(self, text: str):
         """
-        Inserts positive tags at the beginning of Cockpit without asking overwrite/append dialog.
+        Inserts positive tags at the beginning of Cockpit without asking overwrite/append dialog,
+        and moves the cursor to the end of the prompt editor.
         Shows warning dialog ONLY when exact same prompt already exists in Cockpit.
         """
         success = self.tab_cockpit.receive_positive_prompt(text)
         if success:
             self.tab_widget.setCurrentIndex(0)
             self.tab_cockpit.txt_main.setFocus()
+            self.tab_cockpit.txt_main.moveCursor(QTextCursor.End)
+            self.tab_cockpit.txt_main.ensureCursorVisible()
             self.status_bar.showMessage("Positive prompt inserted into Cockpit", 3000)
 
     def on_pull_cockpit_to_fav(self):
@@ -379,6 +382,8 @@ class MainWindow(QMainWindow):
     def on_nuke_reset_all_ui(self):
         """Issue 13: Completely clears all UI editor fields and controls across all tabs."""
         self.tab_cockpit.txt_main.clear()
+        self.tab_cockpit.txt_trans_ja.clear()
+        self.tab_cockpit.txt_trans_en.clear()
         self.tab_lora.clear_all_ui()
         self.tab_gacha.clear_all_ui()
         self.tab_favorites.txt_desc.clear()

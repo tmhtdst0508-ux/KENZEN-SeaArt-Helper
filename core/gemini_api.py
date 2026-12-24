@@ -1,33 +1,46 @@
 """
-Gemini API Client for KENZEN SeaArt Helper v5.1.2
+Gemini API Client for KENZEN SeaArt Helper v5.3.0
 AI-powered Gacha prompt generation using Google Gemini API with exact VBA system prompt,
-fixed model gemini-3.8-flash, 3-level Surprise Me vocabulary injection, and error diagnostics.
+primary model gemini-3.8-flash with automatic fallback to gemini-3.5-flash-lite on HTTP 429/503,
+3-level Surprise Me vocabulary injection, and error diagnostics.
 """
 
 import datetime
 import json
 import random
 import requests
-from typing import Dict, Any, Tuple, Optional, List
+from typing import Dict, Any, Tuple, Optional, List, Callable
 from .db_manager import DBManager
+from .config_manager import get_pt_date_str as _get_pt_date_str
 
 
 class GeminiAPI:
+    PRIMARY_MODEL = "gemini-3.8-flash"
+    FALLBACK_MODEL = "gemini-3.5-flash-lite"
+    FALLBACK_STATUS_CODES = (429, 503)
+    CONNECT_TIMEOUT = 10
+    READ_TIMEOUT = 90
+    THINKING_LEVEL = "LOW"
+
     def __init__(self, api_key: str = "", db_manager: Optional[DBManager] = None):
         self.api_key = api_key
-        # Fixed model: gemini-3.8-flash
-        self.model_name = "gemini-3.8-flash"
+        # Primary model: gemini-3.8-flash, Fallback on 429/503: gemini-3.5-flash-lite
+        self.model_name = self.PRIMARY_MODEL
+        self.fallback_model_name = self.FALLBACK_MODEL
+        self.last_used_model = self.model_name
+        self.used_fallback = False
         self.db = db_manager
 
     def set_api_key(self, key: str):
         self.api_key = key.strip()
 
     @staticmethod
-    def get_pt_date_str() -> str:
-        """Returns current Pacific Time date string (YYYY-MM-DD) for quota tracking."""
-        utc_now = datetime.timezone.utc
-        pt_now = datetime.datetime.now(utc_now) - datetime.timedelta(hours=8)
-        return pt_now.strftime("%Y-%m-%d")
+    def get_pt_date_str(now_utc: Optional[datetime.datetime] = None) -> str:
+        """
+        Returns current Pacific Time (America/Los_Angeles) date string (YYYY-MM-DD)
+        for quota tracking, accurately handling both PST (UTC-8) and PDT (UTC-7).
+        """
+        return _get_pt_date_str(now_utc)
 
     def get_surprise_keywords(self, level: str = "SFW") -> str:
         """
@@ -59,15 +72,99 @@ class GeminiAPI:
 
         return ", ".join(picked)
 
-    def generate_gacha_prompt(self, user_input: str, dictionary_context: str = "", surprise_level: Optional[str] = None, precomputed_surprise_tags: Optional[str] = None) -> Tuple[bool, str]:
+    def _request_model(self, model_name: str, payload: Dict[str, Any]) -> Tuple[Optional[int], bool, str]:
+        """
+        Executes a single generateContent API request against the specified Gemini model.
+        Returns (http_status_or_none, success, extracted_text_or_error_message).
+        """
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        try:
+            headers = {
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.api_key,
+            }
+            response = requests.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=(self.CONNECT_TIMEOUT, self.READ_TIMEOUT),
+            )
+
+            if response.status_code == 200:
+                res_json = response.json()
+                candidates = res_json.get("candidates", [])
+                if not candidates:
+                    return 200, False, "[セーフティ検知 / Sanitization Detected]\nAIが出力を抑制しました。\nThe AI chose silence due to safety filters."
+
+                first_cand = candidates[0]
+                content = first_cand.get("content", {})
+                parts = content.get("parts", [])
+                if not parts:
+                    return 200, False, "[セーフティ検知 / Sanitization Detected]\n有効なテキストが生成されませんでした。\nNo text parts generated."
+
+                # Filter out any internal thinking parts if present
+                text_parts = [
+                    p.get("text", "")
+                    for p in parts
+                    if isinstance(p, dict) and p.get("text") and not p.get("thought", False)
+                ]
+                extracted = "\n".join(text_parts).strip()
+                if not extracted:
+                    return 200, False, "[セーフティ検知 / Sanitization Detected]\n有効なテキストが生成されませんでした。\nNo text parts generated."
+
+                if "I cannot fulfill" in extracted or "I am unable to" in extracted:
+                    return 200, False, "[セーフティ検知 / Sanitization Detected]\nAIがリクエストへの回答を拒否しました。\nThe AI refused to fulfill the request."
+
+                return 200, True, extracted
+
+            elif response.status_code == 404:
+                return 404, False, f"[エラー / Error (404)] Model {model_name} not found.\nAPIのバージョンまたはモデル名を確認してください。"
+            elif response.status_code in (400, 401, 403):
+                detail = ""
+                try:
+                    err_msg = response.json().get("error", {}).get("message", "")
+                    if err_msg:
+                        detail = f"\n\n[詳細 / Detail]\n{err_msg}"
+                except Exception:
+                    if response.text:
+                        detail = f"\n\n[詳細 / Detail]\n{response.text[:300]}"
+                return response.status_code, False, (
+                    f"[認証/リクエストエラー / Auth or Request Error ({response.status_code})]\n"
+                    f"APIキーが無効、または権限・リクエスト内容に問題があります。\n"
+                    f"Invalid API key, insufficient permissions, or invalid request.{detail}"
+                )
+            elif response.status_code == 429:
+                return 429, False, "[利用制限超過 / Overheated (429)]\nGoogle APIのレートリミットに達しました。PT 0:00のリセットを待つか、しばらく休憩してください。\nGoogle quota reached. Please wait for PT reset or take a recess."
+            elif response.status_code == 503:
+                return 503, False, "[サーバー混雑 / Server Congestion (503)]\nGoogleのサーバーが混雑しています。数秒後に再試行してください。\nGoogle is congested. Please retry in a few moments."
+            else:
+                return response.status_code, False, f"[エラー / Error ({response.status_code})]\n{response.text}"
+
+        except requests.exceptions.Timeout:
+            return None, False, "[通信タイムアウト / Timeout]\nサーバーからの応答が制限時間内にありませんでした。\nRequest timed out."
+        except Exception as e:
+            return None, False, f"[通信エラー / Connection Error]\n{str(e)}"
+
+    def generate_gacha_prompt(
+        self,
+        user_input: str,
+        dictionary_context: str = "",
+        surprise_level: Optional[str] = None,
+        precomputed_surprise_tags: Optional[str] = None,
+        on_fallback: Optional[Callable[[int, str], None]] = None,
+    ) -> Tuple[bool, str]:
         """
         Sends request to Gemini API to extract and generate visual descriptive tags.
         System prompt is strictly traced from VBA edition.
-        Target model: gemini-3.8-flash.
+        Primary model: gemini-3.8-flash.
+        Automatically retries with gemini-3.5-flash-lite ONLY when HTTP 429 or 503 occurs.
         Returns (success: bool, result_or_error_message: str).
         """
         if not self.api_key:
             return False, "APIキーが設定されていません。\nAPI Key is missing. Please provide a valid Gemini API Key."
+
+        self.last_used_model = self.model_name
+        self.used_fallback = False
 
         # Inject surprise keywords if requested (or use precomputed)
         if precomputed_surprise_tags:
@@ -125,49 +222,34 @@ class GeminiAPI:
                 {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
             ],
             "generationConfig": {
-                "temperature": 0.3
+                "temperature": 0.3,
+                "thinkingConfig": {
+                    "thinkingLevel": self.THINKING_LEVEL
+                }
             }
         }
 
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent?key={self.api_key}"
-        try:
-            headers = {"Content-Type": "application/json"}
-            response = requests.post(url, headers=headers, json=payload, timeout=30)
-            
-            if response.status_code == 200:
-                res_json = response.json()
-                candidates = res_json.get("candidates", [])
-                if not candidates:
-                    return False, "[セーフティ検知 / Sanitization Detected]\nAIが出力を抑制しました。\nThe AI chose silence due to safety filters."
+        status_code, success, result = self._request_model(self.model_name, payload)
 
-                first_cand = candidates[0]
-                content = first_cand.get("content", {})
-                parts = content.get("parts", [])
-                if not parts:
-                    return False, "[セーフティ検知 / Sanitization Detected]\n有効なテキストが生成されませんでした。\nNo text parts generated."
+        # Retry with lightweight fallback model ONLY on rate limit (429) or server congestion (503)
+        if not success and status_code in self.FALLBACK_STATUS_CODES and self.fallback_model_name:
+            self.used_fallback = True
+            self.last_used_model = self.fallback_model_name
+            if on_fallback:
+                try:
+                    on_fallback(status_code, self.fallback_model_name)
+                except Exception:
+                    pass
 
-                extracted = parts[0].get("text", "").strip()
+            _, fb_success, fb_result = self._request_model(self.fallback_model_name, payload)
+            if fb_success:
+                return True, fb_result
+            return False, (
+                f"[{self.model_name}: HTTP {status_code} → {self.fallback_model_name} での再試行にも失敗]\n"
+                f"{fb_result}"
+            )
 
-                if "I cannot fulfill" in extracted or "I am unable to" in extracted:
-                    return False, "[セーフティ検知 / Sanitization Detected]\nAIがリクエストへの回答を拒否しました。\nThe AI refused to fulfill the request."
-
-                return True, extracted
-
-            elif response.status_code == 404:
-                return False, f"[エラー / Error (404)] Model {self.model_name} not found.\nAPIのバージョンまたはモデル名を確認してください。"
-            elif response.status_code in (400, 401, 403):
-                return False, "[認証エラー / Authentication Failed (401/403)]\nAPIキーが無効または権限が不足しています。\nInvalid API key or insufficient permissions."
-            elif response.status_code == 429:
-                return False, "[利用制限超過 / Overheated (429)]\nGoogle APIのレートリミットに達しました。PT 0:00のリセットを待つか、しばらく休憩してください。\nGoogle quota reached. Please wait for PT reset or take a recess."
-            elif response.status_code == 503:
-                return False, "[サーバー混雑 / Server Congestion (503)]\nGoogleのサーバーが混雑しています。数秒後に再試行してください。\nGoogle is congested. Please retry in a few moments."
-            else:
-                return False, f"[エラー / Error ({response.status_code})]\n{response.text}"
-
-        except requests.exceptions.Timeout:
-            return False, "[通信タイムアウト / Timeout]\nサーバーからの応答が制限時間内にありませんでした。\nRequest timed out."
-        except Exception as e:
-            return False, f"[通信エラー / Connection Error]\n{str(e)}"
+        return success, result
 
     @staticmethod
     def shuffle_tags(prompt: str) -> str:

@@ -1,5 +1,5 @@
 """
-Config Manager for KENZEN SeaArt Helper v5.2.0
+Config Manager for KENZEN SeaArt Helper v5.3.0
 Handles loading, saving, and updating JSON configuration with v4.2.0 exact default data,
 BOM handling, selective export/import with Merge/Overwrite modes, and mobile memo parsing.
 """
@@ -13,7 +13,7 @@ from typing import Dict, Any, List, Optional, Tuple, Set
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "Settings": {
-        "AppName": "KENZEN SeaArt Helper v5.2.0",
+        "AppName": "KENZEN SeaArt Helper v5.3.0",
         "GachaCount": 0,
         "MaxGachaQuota": 15,
         "LastPTDate": "",
@@ -174,6 +174,42 @@ def format_mobile_memo_item(item: Any) -> str:
 from .path_utils import get_resource_path
 
 
+def get_pt_date_str(now_utc: Optional[datetime.datetime] = None) -> str:
+    """
+    Returns Pacific Time (America/Los_Angeles) date string (YYYY-MM-DD),
+    accurately handling both PST (UTC-8) and PDT (UTC-7) Daylight Saving Time.
+    Uses Python standard zoneinfo.ZoneInfo('America/Los_Angeles'), with a
+    Windows/PyInstaller-safe US Pacific DST fallback if tzdata is unavailable.
+    """
+    if now_utc is None:
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+    elif now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=datetime.timezone.utc)
+    else:
+        now_utc = now_utc.astimezone(datetime.timezone.utc)
+
+    try:
+        from zoneinfo import ZoneInfo
+        pt_now = now_utc.astimezone(ZoneInfo("America/Los_Angeles"))
+        return pt_now.strftime("%Y-%m-%d")
+    except Exception:
+        # Fallback when tzdata is not installed/bundled on Windows:
+        # US Pacific DST starts 2nd Sunday of March at 02:00 PST (10:00 UTC)
+        # and ends 1st Sunday of November at 02:00 PDT (09:00 UTC).
+        year = now_utc.year
+        mar1_wd = datetime.date(year, 3, 1).weekday()
+        dst_start_day = 8 + (6 - mar1_wd) % 7
+        dst_start_utc = datetime.datetime(year, 3, dst_start_day, 10, 0, tzinfo=datetime.timezone.utc)
+
+        nov1_wd = datetime.date(year, 11, 1).weekday()
+        dst_end_day = 1 + (6 - nov1_wd) % 7
+        dst_end_utc = datetime.datetime(year, 11, dst_end_day, 9, 0, tzinfo=datetime.timezone.utc)
+
+        offset_hours = 7 if (dst_start_utc <= now_utc < dst_end_utc) else 8
+        pt_now = now_utc - datetime.timedelta(hours=offset_hours)
+        return pt_now.strftime("%Y-%m-%d")
+
+
 class ConfigManager:
     def __init__(self, config_path: Optional[str] = None):
         if config_path is None:
@@ -242,8 +278,9 @@ class ConfigManager:
             try:
                 with open(self.config_path, "r", encoding="utf-8", errors="replace") as f_src:
                     corrupted_text = f_src.read()
-                # Security Masking: Strip out any Gemini API key pattern from rescued corrupted file
-                masked_text = re.sub(r'AIza[0-9A-Za-z-_]{35}', 'AIza_MASKED_FOR_SECURITY', corrupted_text)
+                # Security Masking: Strip out any Gemini API key pattern (AIza... or AQ....) from rescued corrupted file
+                masked_text = re.sub(r'AIza[0-9A-Za-z_\-]{35}', 'AIza_MASKED_FOR_SECURITY', corrupted_text)
+                masked_text = re.sub(r'AQ\.[0-9A-Za-z._\-]{20,}', 'AQ_MASKED_FOR_SECURITY', masked_text)
                 with open(corrupted_path, "w", encoding="utf-8") as f_dst:
                     f_dst.write(masked_text)
                 print(f"[ConfigManager] Rescued and sanitized corrupted config to: {corrupted_path}")
@@ -619,12 +656,9 @@ class ConfigManager:
     def get_gacha_status_counts(self) -> Tuple[str, int, int]:
         """
         Returns (pt_date_str, remaining_runs, max_quota).
-        Automatically resets used count if PT date changed.
+        Automatically resets used count if PT date changed (with DST support).
         """
-        import datetime
-        utc_now = datetime.timezone.utc
-        pt_now = datetime.datetime.now(utc_now) - datetime.timedelta(hours=8)
-        pt_date = pt_now.strftime("%Y-%m-%d")
+        pt_date = get_pt_date_str()
 
         last_date = self.get_setting("LastPTDate", "")
         used_count = self.get_setting("GachaCount", 0)

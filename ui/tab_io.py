@@ -1,5 +1,5 @@
 """
-IO / Settings Tab for KENZEN SeaArt Helper v5.0.0
+IO / Settings Tab for KENZEN SeaArt Helper v5.3.0
 Faithfully recreates VBA v4.2.0 Export (Backup) and Import (Restore) layout
 with 7 items, Merge vs Overwrite modes, 50-item Favorites salvage, and clean About box.
 """
@@ -176,7 +176,7 @@ class TabIO(QWidget):
         info_layout.setContentsMargins(12, 10, 12, 10)
         info_layout.setSpacing(4)
 
-        lbl_app = QLabel("<b>KENZEN SeaArt Helper v5.2.0 (Python Edition)</b> — Stable Diffusion Prompt Engineering Assistant")
+        lbl_app = QLabel("<b>KENZEN SeaArt Helper v5.3.0 (Python Edition)</b> — Stable Diffusion Prompt Engineering Assistant")
         lbl_app.setStyleSheet("color: #1E293B; font-size: 12px;")
         info_layout.addWidget(lbl_app)
 

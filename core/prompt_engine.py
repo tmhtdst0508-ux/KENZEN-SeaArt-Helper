@@ -1,5 +1,5 @@
 """
-Prompt Engine for KENZEN SeaArt Helper v5.0.0
+Prompt Engine for KENZEN SeaArt Helper v5.3.0
 Handles prompt cleaning (standardizing comma spacing, clean BREAK lines),
 category hierarchy sorting with Base Positive (score 0.0), LoRA triggers (score 0.5),
 Dynamic Prompts wrapping ({A | B | C}), weight formatting, and undo history.
@@ -87,11 +87,14 @@ def sanitize_sd_prompt(raw_text: str) -> str:
 
 
 def sanitize_api_key(raw_key: str) -> str:
-    """Strictly cleans Google Gemini API Key, stripping spaces, quotes, newlines, and illegal characters."""
+    """
+    Strictly cleans Google Gemini API Key, stripping spaces, quotes, newlines, and invisible characters,
+    while preserving valid characters including '.' (required for newer 'AQ.' format keys), '_', and '-'.
+    """
     if not raw_key:
         return ""
-    # Gemini API keys consist of letters, digits, underscores, and hyphens (AIzaSy...)
-    cleaned = re.sub(r"[^A-Za-z0-9_\-]", "", str(raw_key).strip())
+    # Gemini API keys consist of letters, digits, dots (e.g. AQ....), underscores, and hyphens (AIzaSy...)
+    cleaned = re.sub(r"[^A-Za-z0-9_.\-]", "", str(raw_key).strip())
     return cleaned
 
 
@@ -172,6 +175,67 @@ def split_top_level_tags(text: str) -> List[str]:
     return chunks
 
 
+def _is_standalone_break_token(token: str) -> bool:
+    """
+    Returns True ONLY if token is exact uppercase 'BREAK' (or 'BREAK <lora:...>' when space-appended).
+    Never matches lowercase 'break', 'mind break', 'MIND BREAK', 'break time', etc.
+    """
+    stripped = token.strip()
+    if stripped == "BREAK":
+        return True
+    if stripped.startswith("BREAK") and re.match(r"^BREAK(?:\s+<[lL][oO][rR][aA]:[^>]+>)+$", stripped):
+        return True
+    return False
+
+
+def find_standalone_break_span(text: str) -> Optional[Tuple[int, int]]:
+    """
+    Finds the first standalone top-level 'BREAK' token (exact uppercase) outside brackets.
+    Does NOT match 'mind break', 'MIND BREAK', 'break time', '(BREAK:1.2)', etc.
+    Returns (start_index, end_index) of the 'BREAK' keyword, or None if not found.
+    """
+    if not text:
+        return None
+
+    paren = brace = bracket = angle = 0
+    token_start = 0
+    n = len(text)
+
+    for idx, ch in enumerate(text):
+        if ch == '(':
+            paren += 1
+        elif ch == ')':
+            paren = max(0, paren - 1)
+        elif ch == '{':
+            brace += 1
+        elif ch == '}':
+            brace = max(0, brace - 1)
+        elif ch == '[':
+            bracket += 1
+        elif ch == ']':
+            bracket = max(0, bracket - 1)
+        elif ch == '<':
+            angle += 1
+        elif ch == '>':
+            angle = max(0, angle - 1)
+        elif ch in (',', '\n', '\r') and paren == 0 and brace == 0 and bracket == 0 and angle == 0:
+            segment = text[token_start:idx]
+            if _is_standalone_break_token(segment):
+                rel = segment.find("BREAK")
+                if rel >= 0:
+                    return (token_start + rel, token_start + rel + 5)
+            token_start = idx + 1
+
+    if token_start < n:
+        segment = text[token_start:n]
+        if _is_standalone_break_token(segment):
+            rel = segment.find("BREAK")
+            if rel >= 0:
+                return (token_start + rel, token_start + rel + 5)
+
+    return None
+
+
 class PromptEngine:
     def __init__(self, db_manager: DBManager):
         self.db = db_manager
@@ -201,43 +265,50 @@ class PromptEngine:
         BREAK
         dialogue
         Strictly sanitizes invalid/buggy characters (?, !, @, /, \\, quotes, etc.).
+        Preserves tags containing 'break' (e.g. 'mind break', 'break time') intact.
         """
         if not raw_text:
             return ""
 
         # Strictly sanitize all dangerous characters and normalize
         sanitized = sanitize_sd_prompt(raw_text)
-        
-        # Normalize BREAK: remove any surrounding commas and ensure it is on its own line
-        text = re.sub(r"\s*,\s*\bBREAK\b", "\nBREAK", sanitized, flags=re.IGNORECASE)
-        text = re.sub(r"\bBREAK\b\s*,\s*", "BREAK\n", text, flags=re.IGNORECASE)
 
-        # Process each line
-        lines = text.splitlines()
         cleaned_lines = []
 
-        for line in lines:
+        for line in sanitized.splitlines():
             line_str = line.strip()
             if not line_str:
                 continue
 
-            if line_str.upper() == "BREAK":
+            if line_str == "BREAK":
                 cleaned_lines.append("BREAK")
                 continue
 
-            # Replace multiple consecutive commas with a single comma
-            line_str = re.sub(r",[\s,]*", ", ", line_str)
-            # Remove space before commas
-            line_str = re.sub(r"\s+,\s*", ", ", line_str)
-            # Clean up leading/trailing commas and spaces
-            line_str = re.sub(r"^\s*,\s*", "", line_str)
-            line_str = re.sub(r"\s*,\s*$", "", line_str)
-            line_str = re.sub(r"[ \t]+", " ", line_str).strip()
+            # Split top-level comma-separated tags so ONLY standalone uppercase 'BREAK'
+            # becomes a line break, never 'mind break', 'break time', or bracketed text.
+            chunks = split_top_level_tags(line_str)
+            current_group: List[str] = []
 
-            if line_str:
-                cleaned_lines.append(line_str)
+            def _flush_group(group: List[str]):
+                if not group:
+                    return
+                joined = ", ".join(group)
+                joined = re.sub(r"[ \t]+", " ", joined).strip()
+                if joined:
+                    cleaned_lines.append(joined)
 
-        return "\n".join(cleaned_lines)
+            for chunk in chunks:
+                c = re.sub(r"[ \t]+", " ", chunk).strip()
+                if not c:
+                    continue
+                if _is_standalone_break_token(c):
+                    _flush_group(current_group)
+                    current_group = []
+                    cleaned_lines.append(c)
+                else:
+                    current_group.append(c)
+
+            _flush_group(current_group)
 
         return "\n".join(cleaned_lines)
 
@@ -245,8 +316,8 @@ class PromptEngine:
         """
         Appends tag with comma (Left-Click) or space (Right-Click).
         Special handling:
-        - If new_tag is BREAK: placed on a new line without commas.
-        - If current_text ends with BREAK: next tag starts on a new line without leading comma.
+        - If new_tag is exact uppercase 'BREAK': placed on a new line without commas.
+        - If the last line of current_text is exact uppercase 'BREAK': next tag starts on a new line without leading comma.
         - If new_tag starts with <lora:: append with space.
         """
         new_tag_clean = new_tag.strip()
@@ -255,17 +326,19 @@ class PromptEngine:
 
         current = current_text.strip()
         if not current:
-            if new_tag_clean.upper() == "BREAK":
+            if new_tag_clean == "BREAK":
                 return "BREAK\n"
             return new_tag_clean
 
-        # Adding BREAK
-        if new_tag_clean.upper() == "BREAK":
+        # Adding BREAK (exact uppercase BREAK syntax only)
+        if new_tag_clean == "BREAK":
             clean_curr = current.rstrip().rstrip(",")
             return f"{clean_curr}\nBREAK\n"
 
-        # Previous line was BREAK
-        if current.endswith("BREAK") or current.endswith("BREAK\n"):
+        # Previous line was standalone BREAK
+        lines = current.splitlines()
+        last_line = lines[-1].strip() if lines else ""
+        if last_line == "BREAK":
             clean_curr = current.rstrip()
             return f"{clean_curr}\n{new_tag_clean}"
 
@@ -369,10 +442,10 @@ class PromptEngine:
         else:
             registered_lora_triggers = {t.lower().strip() for t in registered_lora_triggers if t.strip()}
 
-        # Check for BREAK syntax
-        break_match = re.search(r"\bBREAK\b", prompt)
-        if break_match:
-            break_start = break_match.start()
+        # Check for standalone uppercase BREAK syntax (never matches 'mind break' or bracketed text)
+        break_span = find_standalone_break_span(prompt)
+        if break_span:
+            break_start = break_span[0]
             before_break = prompt[:break_start].rstrip().rstrip(",")
             after_break = prompt[break_start:] # Contains BREAK and following lines
 
@@ -388,7 +461,7 @@ class PromptEngine:
                 for aline in after_lines:
                     if not aline.strip():
                         continue
-                    if re.match(r"^\s*BREAK\s*$", aline, re.IGNORECASE):
+                    if aline.strip() == "BREAK":
                         cleaned_after_lines.append("BREAK")
                         continue
 

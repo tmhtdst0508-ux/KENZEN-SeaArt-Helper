@@ -1,6 +1,7 @@
 """
-Gacha! Tab for KENZEN SeaArt Helper v5.1.2
-AI-powered prompt generator using Google Gemini API (gemini-3.8-flash),
+Gacha! Tab for KENZEN SeaArt Helper v5.3.0
+AI-powered prompt generator using Google Gemini API (gemini-3.8-flash with
+gemini-3.5-flash-lite fallback on 429/503),
 reset-by-default Surprise Me (SFW, NSFW, Hardcore), countdown quota tracking (n / max runs),
 double-click quota configurator, 15-second cooldown lock, and input clear controls.
 """
@@ -10,13 +11,33 @@ from PySide6.QtWidgets import (
     QTextEdit, QGroupBox, QCheckBox, QMessageBox, QApplication, QComboBox,
     QInputDialog
 )
-from PySide6.QtCore import Qt, Signal, QTimer
+from PySide6.QtCore import Qt, Signal, QTimer, QThread
 from PySide6.QtGui import QMouseEvent, QCursor
 from ..core.gemini_api import GeminiAPI
 from ..core.config_manager import ConfigManager
 from ..core.prompt_engine import sanitize_sd_prompt, sanitize_api_key
 from .style import COLOR_ACTION, COLOR_SUCCESS, COLOR_DANGER, safe_copy_to_clipboard
 from .widgets import PlainTextOnlyTextEdit
+
+
+class GachaGenerateWorker(QThread):
+    """Background worker thread so Gemini API calls never freeze the Qt GUI."""
+    fallback_triggered = Signal(int, str)  # (status_code, fallback_model)
+    finished_result = Signal(bool, str)    # (success, result_or_error)
+
+    def __init__(self, gemini_api: GeminiAPI, user_input: str, precomputed_surprise_tags=None, parent=None):
+        super().__init__(parent)
+        self.gemini = gemini_api
+        self.user_input = user_input
+        self.precomputed_surprise_tags = precomputed_surprise_tags
+
+    def run(self):
+        success, result = self.gemini.generate_gacha_prompt(
+            self.user_input,
+            precomputed_surprise_tags=self.precomputed_surprise_tags,
+            on_fallback=lambda code, model: self.fallback_triggered.emit(code, model),
+        )
+        self.finished_result.emit(success, result)
 
 
 class ClickableStatusLabel(QLabel):
@@ -45,6 +66,8 @@ class TabGacha(QWidget):
         self.config = config_manager
         
         self.is_generating = False
+        self._gacha_worker = None
+        self._current_surprise_header = ""
         self.cooldown_remaining = 0
         self.cooldown_timer = QTimer(self)
         self.cooldown_timer.setInterval(1000)
@@ -218,7 +241,7 @@ class TabGacha(QWidget):
             )
 
     def on_spin_gacha(self):
-        if self.cooldown_remaining > 0:
+        if self.is_generating or self.cooldown_remaining > 0:
             return
 
         pt_date, remaining, max_quota = self.config.get_gacha_status_counts()
@@ -255,56 +278,71 @@ class TabGacha(QWidget):
             return
 
         surprise_tags = None
+        surprise_header = ""
         if is_surprise:
             s_level = self.cmb_surprise_level.currentText()
             surprise_tags = self.gemini.get_surprise_keywords(s_level)
             if surprise_tags:
-                self.txt_result.setPlainText(
+                surprise_header = (
                     f"🎲 [Surprise Me! 抽出タグ / Injected Inspiration Tags ({s_level})]\n"
                     f"{surprise_tags}\n\n"
-                    f"🤖 [Gemini 思考中 / Generating with gemini-3.8-flash...]"
+                )
+                self.txt_result.setPlainText(
+                    f"{surprise_header}"
+                    f"🤖 [Gemini 思考中 / Generating with {self.gemini.model_name}...]"
                 )
             else:
-                self.txt_result.setPlainText("🤖 [Gemini 思考中 / Generating with gemini-3.8-flash...]")
+                self.txt_result.setPlainText(f"🤖 [Gemini 思考中 / Generating with {self.gemini.model_name}...]")
             
             if not user_input:
                 user_input = f"Random aesthetic scene with tags: {surprise_tags}"
         else:
-            self.txt_result.setPlainText("🤖 [Gemini 思考中 / Generating with gemini-3.8-flash...]")
+            self.txt_result.setPlainText(f"🤖 [Gemini 思考中 / Generating with {self.gemini.model_name}...]")
 
+        self._current_surprise_header = surprise_header
         self.is_generating = True
         self.btn_gacha.setEnabled(False)
         self.btn_gacha.setText("🤖 Generating / 生成中...")
-        QApplication.processEvents()
 
-        try:
-            self.gemini.set_api_key(api_key)
-            success, result = self.gemini.generate_gacha_prompt(
-                user_input,
-                precomputed_surprise_tags=surprise_tags
-            )
+        self.gemini.set_api_key(api_key)
+        self._gacha_worker = GachaGenerateWorker(
+            self.gemini,
+            user_input,
+            precomputed_surprise_tags=surprise_tags,
+            parent=self,
+        )
+        self._gacha_worker.fallback_triggered.connect(self._on_fallback_retry)
+        self._gacha_worker.finished_result.connect(self._on_gacha_finished)
+        self._gacha_worker.start()
 
-            if success:
-                cleaned_result = sanitize_sd_prompt(result)
-                self.txt_result.setPlainText(cleaned_result)
-                # Deduct 1 run only upon success
-                used = self.config.get_setting("GachaCount", 0) + 1
-                self.config.set_setting("GachaCount", used)
-                self.config.set_setting("LastPTDate", GeminiAPI.get_pt_date_str())
-                self.update_quota_label()
-                
-                self.start_cooldown(15)
-            else:
-                QMessageBox.critical(
-                    self,
-                    "生成エラー / Generation Error",
-                    result
-                )
-        finally:
-            self.is_generating = False
+    def _on_fallback_retry(self, status_code: int, fallback_model: str):
+        self.txt_result.setPlainText(
+            f"{self._current_surprise_header}"
+            f"⚡ [HTTP {status_code} 検知 / Retrying with {fallback_model}...]"
+        )
+        self.btn_gacha.setText(f"⚡ Retrying ({fallback_model})...")
+
+    def _on_gacha_finished(self, success: bool, result: str):
+        self.is_generating = False
+        if success:
+            cleaned_result = sanitize_sd_prompt(result)
+            self.txt_result.setPlainText(cleaned_result)
+            # Deduct 1 run only upon success
+            used = self.config.get_setting("GachaCount", 0) + 1
+            self.config.set_setting("GachaCount", used)
+            self.config.set_setting("LastPTDate", GeminiAPI.get_pt_date_str())
+            self.update_quota_label()
+
+            self.start_cooldown(15)
+        else:
             if self.cooldown_remaining <= 0:
                 self.btn_gacha.setEnabled(True)
                 self.btn_gacha.setText("✨ Roll Gacha! / ガチャを回す！")
+            QMessageBox.critical(
+                self,
+                "生成エラー / Generation Error",
+                result
+            )
 
     def start_cooldown(self, seconds: int = 15):
         self.cooldown_remaining = seconds
@@ -329,7 +367,7 @@ class TabGacha(QWidget):
 
     def on_send_cockpit(self):
         res = self.txt_result.toPlainText().strip()
-        if res and not res.startswith("🤖 [Gemini 思考中") and not res.startswith("🎲 [Surprise Me!"):
+        if res and not res.startswith(("🤖 [Gemini 思考中", "🎲 [Surprise Me!", "⚡ [HTTP ")):
             cleaned = sanitize_sd_prompt(res)
             self.send_to_cockpit.emit(cleaned)
         else:
@@ -342,7 +380,7 @@ class TabGacha(QWidget):
     def on_send_fav(self):
         res = self.txt_result.toPlainText().strip()
         desc = self.txt_input.toPlainText().strip() or "Gacha Generated"
-        if res and not res.startswith("🤖 [Gemini 思考中") and not res.startswith("🎲 [Surprise Me!"):
+        if res and not res.startswith(("🤖 [Gemini 思考中", "🎲 [Surprise Me!", "⚡ [HTTP ")):
             cleaned = sanitize_sd_prompt(res)
             self.send_to_fav.emit(cleaned, desc[:50])
         else:
@@ -354,7 +392,7 @@ class TabGacha(QWidget):
 
     def on_copy(self):
         res = self.txt_result.toPlainText().strip()
-        if not res or res.startswith("🤖 [Gemini 思考中") or res.startswith("🎲 [Surprise Me!"):
+        if not res or res.startswith(("🤖 [Gemini 思考中", "🎲 [Surprise Me!", "⚡ [HTTP ")):
             QMessageBox.warning(
                 self,
                 "注意 / Warning",

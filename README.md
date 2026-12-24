@@ -12,15 +12,15 @@
 💬 開発理念なんかを、[ディスカッションスレッド](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/discussions)に書いています。お手柔らかに！
 
 ---
-### v5.2.0 ファイル検証 / File verification
+### v5.3.0 ファイル検証 / File verification
 
 実行前に、ZIPと展開後のEXEをそれぞれ照合してください。  
 Before running, verify the ZIP and extracted EXE separately.
 
 | 対象 / Target | 公開値 / Published value |
 |---|---|
-| `KENZEN_SeaArt_Helper_v5.2.0.zip` — GitHub digest | `sha256:a017ef2cd16075d4586ebe14eb0171c8aeac11bc1508eccdc235076ee88d8da4` |
-| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.2.0.exe`）— SHA-256 | `1196974b0767ff53cd8974ad9728a588649077dc16fdf5775c0ace3cbeb6320e` |
+| `KENZEN_SeaArt_Helper_v5.3.0.zip` — GitHub digest | `37f220c48ac662fac26f93159f935db1884c4bc5d6f9639746b20c76008cb8d4` |
+| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.3.0.exe`）— SHA-256 | `4e1c16fc76eadfe71be8ff6a12a9cdc9fc0b3f12905eb1e3b2190718c049b423` |
 
 1. **ZIP**：ダウンロードしたZIPのSHA-256を、上記digestの`sha256:`以降と比較してください。  
    **ZIP:** Compare the downloaded ZIP’s SHA-256 with the digest above, excluding `sha256:`.
@@ -28,7 +28,7 @@ Before running, verify the ZIP and extracted EXE separately.
 2. **EXE**：ZIPを展開し、対象EXEのSHA-256を上記EXE値と比較してください。ZIPとEXEのハッシュは別の値です。  
    **EXE:** Extract the ZIP and compare the executable’s SHA-256 with the EXE value above. ZIP and EXE hashes are separate values.
 
-3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash](https://www.virustotal.com/gui/file/1196974b0767ff53cd8974ad9728a588649077dc16fdf5775c0ace3cbeb6320e)で解析日時と検出内容を確認してください。  
+3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash](https://www.virustotal.com/gui/file/4e1c16fc76eadfe71be8ff6a12a9cdc9fc0b3f12905eb1e3b2190718c049b423)で解析日時と検出内容を確認してください。  
    Check the report’s analysis date and detections.
 
 4. **署名 / Signature**：Windows PowerShellで以下を実行し、署名状態と署名者証明書を確認してください。パスは実際のファイルに置き換えてください。  
@@ -41,7 +41,7 @@ Get-AuthenticodeSignature -LiteralPath 'C:\path\extracted.exe' |
     Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 ```
 
-**確認状況（2026-10-28）**：公開ZIPハッシュとGitHub digest、および公開EXEハッシュとVirusTotal URLは一致しています。配布ファイルのハッシュ再計算、ZIP内EXEとの対応、署名者・署名の有効性は未確認です。ハッシュ一致やVirusTotalの未検出は、安全性を保証しません。不一致や警告がある場合は実行を保留してください。
+**確認状況（2026-12-25）**：公開ZIPハッシュとGitHub digest、および公開EXEハッシュとVirusTotal URLは一致しています。配布ファイルのハッシュ再計算、ZIP内EXEとの対応、署名者・署名の有効性は未確認です。ハッシュ一致やVirusTotalの未検出は、安全性を保証しません。不一致や警告がある場合は実行を保留してください。
 
 **Status (2026-10-28):** The published ZIP hash matches GitHub’s digest, and the published EXE hash matches the VirusTotal URL. Independent file hashing, correspondence with the EXE inside the ZIP, and signer/signature validity remain unverified. Matching hashes or no VirusTotal detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
@@ -56,9 +56,9 @@ I am Tomohito Fujikawa (aka "D.S.T." or "Deeste"). I am a writer who has spent a
 That is exactly why I forged this tool for my comrades (read: you degenerates). **KENZEN SeaArt Helper** is the ultimate standalone cockpit for AI mages wielding SeaArt and Stable Diffusion.
 
 **How to Download & Launch**
-1. Download `KENZEN_SeaArt_Helper_v5.2.0.zip` from the GitHub Releases.
+1. Download `KENZEN_SeaArt_Helper_v5.3.0.zip` from the GitHub Releases.
 2. Extract the ZIP file to any local folder on your PC (e.g. `C:\Tools\KENZEN_SeaArt_Helper`). *(Notice: Do NOT run directly from Cloud sync folders like OneDrive or Dropbox!)*
-3. Double-click `KENZEN_SeaArt_Helper_v5.2.0.exe` to launch immediately. No installation or Excel setup required!
+3. Double-click `KENZEN_SeaArt_Helper_v5.3.0.exe` to launch immediately. No installation or Excel setup required!
 
 <a id="created-with-kenzen-seaart-helper"></a>
 ## 🔞 Created with KENZEN SeaArt Helper
@@ -80,9 +80,13 @@ The story-driven adult AI CG collections created using KENZEN SeaArt Helper.
 * [***In Brief: I Am Futanari, Yet I Adore Thee***](https://dst-fujikawa.itch.io/in-brief-i-am-futanari-yet-i-adore-thee) 
 * [***Gunfight at the O.K. Futanari Corral?***](https://dst-fujikawa.itch.io/gunfight-at-the-ok-futanari-corral) 
 * [***The Insatiable Futanari Shrine Maiden: Heaven & Hell***](https://dst-fujikawa.itch.io/the-insatiable-futanari-shrine-maiden-heaven-hell) 
-* [***The Futanari Maid Elf's Homecoming***](https://dst-fujikawa.itch.io/the-futanari-maid-elfs-homecoming)
-* [***The Plain Jane’s Futanari Love Story***](https://dst-fujikawa.itch.io/the-plain-janes-futanari-love-story)
+-   [***The Futanari Maid Elf's Homecoming***](https://dst-fujikawa.itch.io/the-futanari-maid-elfs-homecoming)
+-   [***The Plain Jane's Futanari Love Story***](https://dst-fujikawa.itch.io/the-plain-janes-futanari-love-story)
+-   [***Futanari Wives' Afternoon Delight***](https://dst-fujikawa.itch.io/futanari-wives-afternoon-delight)
+-   [***Everything You Ever Wanted to Know About Futanari and Breast Milk\* (\*But Were Afraid to Ask)***](https://dst-fujikawa.itch.io/everything-you-ever-wanted-to-know-about-futanari-and-breast-milk)
+-   [***Cho Futanari Aneki (Super Futanari Aneki)***](https://dst-fujikawa.itch.io/cho-futanari-aneki)
 
+- [***The Futanari Princess's Foundation Day***](https://dst-fujikawa.itch.io/the-futanari-princesss-foundation-day)
 
 > **Adults only (18+).** The linked pages contain explicit fictional sexual content.
 
@@ -120,18 +124,18 @@ The story-driven adult AI CG collections created using KENZEN SeaArt Helper.
 
  ---
 <a id = "whatsnew"></a>
-## 🚀 Release v5.2.0: DeepL Real-time Translation & User Dictionary Update! 🌐📖✨
+## 🚀 Release v5.3.0: Gemini Auto-Fallback, DeepL Workflow Polish & 165 New Tags! ⚡🌐🏷️
 
-* 🌐 **DeepL Real-time Translation Assistant:** Direct integration in the Cockpit tab. Automatically detects your source language (Japanese, German, French, Spanish, Chinese, etc.) and translates input into English prompt tags with a single Enter press, appending them with comma formatting and active weight support.
-* 💾 **Independent User Dictionary System (`user_tags.json`):** Custom tags translated or added by users are persisted in an isolated `user_tags.json` file. Updating or overwriting `tags.db` in future releases will NEVER overwrite or erase your custom registered vocabulary!
-* 📖 **Dynamic Tag Matrix Integration & Cross-Search:** Newly added custom tags appear immediately under a dedicated "★ ユーザー登録タグ (User Dictionary)" section (Category 41) with high-visibility gold styling, complete with instant deletion (×) support. Both official and custom tags are seamlessly searched and sorted across the entire app.
-* 🌍 **Bilingual & Multi-Language UX:** All translation controls, hints, placeholders, and API key dialogs are designed bilingually (English & Japanese), with automatic browser redirection to the official DeepL API key management page according to your local region/language.
-* 🏷️ **Database Expansion (40 New Tags):** Integrated 40 new visual descriptive tags (Records #1550–#1589) into `tags.db`.
+* 🤖 **Gacha! Smart Gemini Auto-Fallback & Speed Optimization:** Uses `gemini-3.8-flash` by default and automatically retries with lightweight, high-throughput `gemini-3.5-flash-lite` ONLY when HTTP `429` (rate limit) or `503` (server congestion) occurs. Also tuned with `thinkingLevel: "LOW"`, extended timeout (90s), non-blocking background thread execution (`QThread`), support for Google's newer `AQ.` API key format (`x-goog-api-key` header), and DST-accurate Pacific Time (`America/Los_Angeles`) quota reset.
+* 🌐 **DeepL Translation Workflow Improvement & Manual Clear Button:** Sending translated tags to the Cockpit no longer auto-clears the Source/English fields, keeping the **Translate → Add to Prompt → Save to User Dictionary** workflow uninterrupted. Added a dedicated manual **🧹 Clear** button to clear both fields whenever you are ready.
+* 🎯 **Cursor-to-End on Positive Prompt Insertion (`Ctrl+Shift+P`):** Inserting positive tags into the Cockpit (both via button and `Ctrl+Shift+P`) now automatically moves the cursor to the very end of the prompt editor for seamless follow-up editing.
+* 🐛 **`mind break` / `BREAK` Parsing Edge-Case Fix:** Fixed an edge-case bug where tags containing the word `break` (such as `mind break` followed by a comma) could be mistakenly converted into a Stable Diffusion `BREAK` line break during prompt cleaning or sorting.
+* 🏷️ **Database Expansion & Deduplication (+165 New Tags, 1,743 Total):** Added 165 new tags (Records #1590–#1754), recategorized 3 fluid-drip tags (`pee drip`, `saliva drip`, `precum drip`) into Body Fluids, consolidated 10 duplicate records, and fixed Sample Prompt #14. See [`docs/New_Tags_v5.3.0.pdf`](docs/New_Tags_v5.3.0.pdf) for the complete changelog.
 ---
 
-# ■ KENZEN SeaArt Helper Manual (v5.2.0)
+# ■ KENZEN SeaArt Helper Manual (v5.3.0)
 
-_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.2.0.pdf)_
+_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.3.0.pdf)_
 
 **TL;DR:** This is a standalone desktop application specialized in building, weighting, and managing NSFW generation prompts for SeaArt & Stable Diffusion. Includes SQLite-backed 41-category matrix, LoRA managers, and AI Gacha alchemy powered by Google Gemini API.
 
@@ -167,19 +171,24 @@ The Dictionary Matrix displays all 41 categories (0. Particles/Prepositions thro
 <a id = "en_2-1"></a>
 ### 2-1. "Cockpit" Tab
 
-![Cockpit_tab](images/Cockpit_tab_20261001.jpg)
+![Cockpit_tab](images/Cockpit_tab_20261225.jpg)
 
 The central command center for assembling, tweaking, and finalizing your generation prompts.
 
 * **Top App Title & Matrix Launcher:** Displays tool status and a button to re-summon the Dictionary Matrix window at any time.
 * **Main Prompt Editor :** Free-form editing canvas with real-time feedback and automatic comma formatting.
+* **🌐 DeepL Real-time Translation Assistant (Split Panel):**
+  * **Source / 原文:** Enter words or phrases in any language (auto-detected) and press `Enter` to translate into English immediately.
+  * **English / 英訳:** Press `Enter` or click **＋ Add to Prompt** to append the translated tag to the Cockpit (respecting active weighting). Both Source and English fields **remain populated** after adding to the prompt so you can immediately proceed to **💾 Save Tag** without re-typing.
+  * **🧹 Clear:** Dedicated manual clear button to clear both Source and English fields and refocus the Source input for your next lookup.
+  * **💾 Save Tag:** Saves the pair to your independent User Dictionary (`user_tags.json`) and reflects it immediately in the Tag Matrix and search.
 * **Weight Controls (0.5 – 1.5):** Select any text block and click **Apply Weight (tag:w)** to wrap it into `(tag:weight)`. Toggle **Enable Weight** for automatic single-tag weighting upon addition (weight pulldown is strictly locked until the checkbox is enabled).
 * **Wrap Dynamic Prompts (`{A | B | C}`):** Instantly formats comma-separated tokens into Dynamic Prompts syntax `{optionA | optionB | optionC}` (or unwraps back), with robust preservation for single tags that inherently contain commas (such as `ass up, face down`).
 * **Sort Prompts (41 Categories & Smart Hierarchy):** Re-organizes chaotic prompt strings strictly according to Base Positive rules, LoRA triggers, and the 41 database categories.
   * **Selection Range Sort:** When text is highlighted/selected in the editor, clicking **Sort Prompts** sorts **ONLY the selected text range** by database category order, replacing it in-place without altering surrounding prompts.
   * **Multi-BREAK & LoRA Trigger Relocation:** When sorting across entire prompts containing `BREAK` syntax, registered LoRA triggers (even if added after BREAK or separated without commas) are automatically extracted and relocated into the **1st block immediately following Base Positive quality tags** (Score 0.5), while `<lora:...>` blocks are neatly positioned at the prompt tail.
   * **Nested Bracket & Dynamic Prompts Protection:** Compound weighted groups like `(tag1, tag2:1.3)` and Dynamic Prompts `{optionA | optionB}` are preserved completely intact and evaluated by their internal tags for optimal category positioning.
-* **Done! (Clean & Copy to Clipboard):** Scrubs duplicate commas/spaces, sanitizes the prompt, and copies it cleanly to the Windows clipboard.
+* **Done! (Clean & Copy to Clipboard):** Scrubs duplicate commas/spaces, sanitizes the prompt, safely preserves normal tags containing the word `break` (e.g. `mind break`) while cleanly formatting standalone uppercase `BREAK` lines, and copies to the Windows clipboard.
 * **Soft Clear vs Hard Clear:**
   * 🗑 **Clear (Yellow):** Clears the text editor while safely preserving Undo history.
   * 💣 **Delete All (Red):** Completely clears text and wipes all Undo history after confirmation.
@@ -198,7 +207,7 @@ Manage and deploy your standard positive quality boosters.
 * **Bulk Import:** Paste raw comma-separated prompt dumps to strip brackets, clean weights, and extract clean tokens into your stock.
 * **Selection Preview & Reordering:** Live preview reflecting selected items in the Applied list, with dedicated Up/Down reordering controls.
 * **Preset Management & Auto-Deploy with 🔄 Call Default:** Save named Positive presets and assign a startup **Default Preset** via **⭐ Set as Default** to automatically deploy them on application launch. Click **🔄 Call Default** at any time to instantly restore or apply your default preset. Selecting any preset from the dropdown automatically populates the Applied list, **selects all items immediately**, and outputs the full comma-separated prompt to the Preview Box for instant dispatch (`Ctrl+Shift+P`) without manual re-selection. Includes strict case-insensitive duplicate prevention when adding tags to stock.
-* **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** Automatically injects the applied positive tags to the *very beginning* of the Cockpit prompt with strict duplicate detection.
+* **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** Automatically injects the applied positive tags to the *very beginning* of the Cockpit prompt with strict duplicate detection, and moves the editor cursor to the **end** of the prompt for immediate follow-up editing.
 
 ---
 
@@ -257,12 +266,13 @@ Save, search, curate, and export your masterpiece prompts.
 
 ![Gacha_tab](images/Gacha_tab_20260823.jpg)
 
-AI-powered brainstorming utilizing the Google Gemini API (`gemini-3.8-flash`).
+AI-powered brainstorming utilizing the Google Gemini API (`gemini-3.8-flash` primary, with automatic fallback to `gemini-3.5-flash-lite` on HTTP 429 rate limits or 503 server congestion).
 
-* **API Key Setup & Auto-Save:** Securely enter your Gemini API key with masked input and show/hide toggles.
+* **API Key Setup & Auto-Save:** Securely enter your Gemini API key (supports both legacy `AIza...` and newer `AQ.` formats, passed via `x-goog-api-key` header) with masked input and show/hide toggles.
+* **Fast & Non-Blocking Generation:** Runs in a background thread (`QThread`) with `thinkingLevel: "LOW"` and a 90-second read timeout so the UI stays responsive without premature timeouts.
 * **Surprise Me! (SFW / NSFW / Hardcore):** Inject randomized thematic database tags to inspire creative and unexpected scene generations.
 * **Cooldown Guard (15s):** 15-second protective timer preventing API spamming and accidental quota consumption.
-* **Daily Runs Tracker & Quota Configurator:** Tracks estimated daily free quota resets at Pacific Time (PT). **Double-click** the quota status label to customize the daily limit (e.g. for paid API tier users).
+* **Daily Runs Tracker & Quota Configurator:** Tracks estimated daily free quota resets at Pacific Time (`America/Los_Angeles`, automatically accounting for PST/PDT daylight saving time). **Double-click** the quota status label to customize the daily limit (e.g. for paid API tier users).
 
 ---
 
@@ -309,7 +319,7 @@ Complete backup, restore, and maintenance center.
 ## 4. Disclaimer & Contact
 
 * **Generation Disclaimer:** Generation results are non-deterministic and depend entirely on your AI model and backend parameters. The author assumes no responsibility for outputs.
-* **Tested Models:** [REED XXX illustrious SDXL V15.0](https://civitai.red/models/1717562/reedxxxillustrioussdxl) & SDXL / Illustrious models.
+* **Tested Models:** [REED XXX illustrious SDXL V17.0](https://civitai.red/models/1717562/reedxxxillustrioussdxl) & SDXL / Illustrious models.
 * **Author:** Tomohito Fujikawa (aka "D.S.T." / "Deeste" / Former Eroge Scenario Writer).
 * **Blog & Contact:** [dsblog.biz](https://dsblog.biz/)
 * **Donations:** [PayPal Donation](https://paypal.me/dst0508)
@@ -336,9 +346,9 @@ Refer to the VirusTotal reports and SHA-256 values provided for each release. Vi
 
 If a warning appears or a hash does not match, postpone execution and check the download source, affected file, detection details, and signature information. A warning alone is not a reason to add an antivirus exclusion or bypass protection.
 
-### Verify your download (v5.2.0)
+### Verify your download (v5.3.0)
 
-Before running, follow the [v5.2.0 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.2.0): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
+Before running, follow the [v5.3.0 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.3.0): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
 ---
 
@@ -352,9 +362,9 @@ Before running, follow the [v5.2.0 verification information](https://github.com/
 だからこそ、同志たち（と書いて「お前等」と読む）のためにこのツールを錬成しました。**KENZEN SeaArt Helper**は、SeaArtとStable Diffusionを駆使するAI術師のための究極のスタンドアロン・コックピットです。
 
 **ダウンロードと起動方法**
-1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.2.0.zip` をダウンロードします。
+1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.3.0.zip` をダウンロードします。
 2. PC上の任意のローカルフォルダ（例：`C:\Tools\KENZEN_SeaArt_Helper`）にZIPを解凍します。（※OneDriveやDropbox等のクラウド同期フォルダ直下には置かないでください）
-3. フォルダ内の `KENZEN_SeaArt_Helper_v5.2.0.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
+3. フォルダ内の `KENZEN_SeaArt_Helper_v5.3.0.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
 
 <a id="created-with-kenzen-jp"></a>
 ## 🔞 KENZEN SeaArt Helperによる制作例
@@ -376,9 +386,12 @@ KENZEN SeaArt Helperを使用して制作した、物語連動型AI成人向けC
 * [***「前略、ふたなりですが、お慕い申し上げております」***](https://dst-fujikawa.itch.io/in-brief-i-am-futanari-yet-i-adore-thee)
 * [***「ふたなりカウガールと女保安官の決斗？」***](https://dst-fujikawa.itch.io/gunfight-at-the-ok-futanari-corral)
 * [***「絶倫ふたなり巫女の天国と地獄」***](https://dst-fujikawa.itch.io/the-insatiable-futanari-shrine-maiden-heaven-hell)
-* [***「ふたなりメイドエルフの里帰り」***](https://dst-fujikawa.itch.io/the-futanari-maid-elfs-homecoming)
-* [***「地味子ちゃんのふたなり的恋愛事情」***](https://dst-fujikawa.itch.io/the-plain-janes-futanari-love-story)
-
+*   [***「ふたなりメイドエルフの里帰り」***](https://dst-fujikawa.itch.io/the-futanari-maid-elfs-homecoming)
+*   [***「地味子ちゃんのふたなり的恋愛事情」***](https://dst-fujikawa.itch.io/the-plain-janes-futanari-love-story)
+*   [***「ふたなり奥様たちの昼下がり」***](https://dst-fujikawa.itch.io/futanari-wives-afternoon-delight)
+*   [***「ふたなりと母乳に関するエトセトラ」***](https://dst-fujikawa.itch.io/everything-you-ever-wanted-to-know-about-futanari-and-breast-milk)
+*   [***「超ふたなり姉貴」***](https://dst-fujikawa.itch.io/cho-futanari-aneki)
+*   [***「ふたなり王女の建国記念日」***](https://dst-fujikawa.itch.io/the-futanari-princesss-foundation-day)
 
 > **18歳未満閲覧禁止。** リンク先には、架空の成人キャラクターによる露骨な性的表現が含まれます。
 
@@ -416,18 +429,18 @@ KENZEN SeaArt Helperを使用して制作した、物語連動型AI成人向けC
 - [6. トラブルシューティング ＆ FAQ](#ja_6)
 
 <a id = "whatsnew_jp"></a>
-## 🚀 【v5.2.0 リリース！】: DeepL リアルタイム翻訳アシスタント ＆ 独立ユーザー辞書システム搭載！🌐📖✨
+## 🚀 【v5.3.0 リリース！】: Gemini自動フォールバック、DeepLワークフロー改善 ＆ 新タグ165件追加！⚡🌐🏷️
 
-* 🌐 **DeepLリアルタイム翻訳アシスタント搭載:** Cockpitタブ内にDeepL翻訳エンジンを直結。母国語（自動判定）を入力してEnterを押すだけで、即座に英訳してプロンプト末尾へ自動挿入（重み付け有効時は重みも自動反映）。
-* 💾 **完全独立のユーザー辞書システム (`user_tags.json`):** 登録した自作タグは大元の公式DB（`tags.db`）とは完全別ファイルの `user_tags.json` で管理。将来のアップデートで `tags.db` を丸ごと上書きしても、ユーザー登録データが消える心配は一切ありません。
-* 📖 **マトリクス辞書へのリアルタイム反映 ＆ 横断検索:** 登録したタグは再起動不要でマトリクス画面の「★ ユーザー登録タグ（カテゴリ41）」セクションにゴールド枠で即座に出現（ワンクリック削除「×」対応）。検索窓でも公式タグと区別なく横断検索・ジャンプ可能です。
-* 🌍 **多言語・英語併記のユニバーサルUI:** 海外ユーザーにも分かりやすい日英併記のインターフェースを採用。APIキー取得リンクもアクセス元の国・言語へ自動リダイレクトされます。
-* 🏷️ **新タグ40件の追加:** `tags.db` に新たに40件のビジュアル記述タグ（レコード #1550～#1589）を追加拡充。
+* 🤖 **Gacha! Gemini API 自動フォールバック ＆ 高速化:** 通常は `gemini-3.8-flash` を使用し、無料枠のレート制限（HTTP `429`）やサーバー混雑（HTTP `503`）時のみ軽量・高回転な `gemini-3.5-flash-lite` で自動再試行。さらに `thinkingLevel: "LOW"` 指定・タイムアウト延長（90秒）・バックグラウンドスレッド（`QThread`）実行によるUIフリーズ防止・新形式APIキー（`AQ.`）対応・夏時間（PST/PDT）対応の太平洋時間リセットを実装。
+* 🌐 **DeepL翻訳ワークフロー改善 ＆ 手動クリアボタン追加:** 英訳をCockpitへ送信しても原文・英訳エリアを自動クリアしない仕様に変更し、「翻訳表示 → タグ挿入 → ユーザー辞書登録」の一連の流れが途切れなくなりました。任意のタイミングで一括消去できる **🧹 Clear (クリア)** ボタンを新設しています。
+* 🎯 **ポジティブプロンプト挿入時のカーソル末尾移動（`Ctrl+Shift+P` 対応）:** ポジティブプロンプト挿入後にエディタのカーソルを最後尾へ自動移動するようにし、そのまま続けてタグ追記や手入力が行えるようになりました。
+* 🐛 **`mind break` タグの `BREAK` 誤判定バグ修正:** `"mind break"` のように単語内に `break` を含むタグの直後にカンマがある状態で整形・ソートを行うと、Stable Diffusion の `BREAK`（改行）として誤変換されるエッジケースを修正しました。
+* 🏷️ **タグ辞書大幅拡充 ＆ 重複整理（+165件追加・全1,743件）:** `tags.db` に新たに165件のタグ（レコード #1590～#1754）を追加し、体液系3タグ（`pee drip`, `saliva drip`, `precum drip`）のカテゴリ適正化、重複タグ10件の統合整理、およびサンプルプロンプト #14 の修正を実施しました。詳細は [`docs/New_Tags_v5.3.0.pdf`](docs/New_Tags_v5.3.0.pdf) をご覧ください。
 ---
 
-# ■ KENZEN SeaArt Helper マニュアル（v5.2.0）
+# ■ KENZEN SeaArt Helper マニュアル（v5.3.0）
 
-_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.2.0.pdf)_
+_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.3.0.pdf)_
 
 **要約：SeaArt及びStable Diffusionでの、NSFW・高精度プロンプト構築と管理に特化したスタンドアロンデスクトップツールです。SQLiteによる41カテゴリの辞書マトリクス、LoRA鍛冶場、Google Gemini APIによるAIガチャ錬成を搭載しています。**
 
@@ -473,7 +486,8 @@ _オフラインマニュアルは [こちらからダウンロードして下�
 * **メインプロンプトエディタ:** タグの追記、手動編集が自由に行えるテキストエリア。
 * **🌐 DeepLリアルタイム翻訳アシスタント（上下分割パネル）:**
   * **Source / 原文:** 母国語（日本語、ドイツ語、フランス語、スペイン語、中国語など自動判定）で単語や表現を入力し、`Enter` キーで即座に英訳。
-  * **English / 英訳:** 翻訳結果が表示されます。`Enter` キーまたは「＋ Add to Prompt (追加)」を押すと、カンマ区切りでプロンプト末尾へ自動挿入。「重み付け有効」がONの場合は設定された重み（例: `(tag:1.1)`）が自動適用されます。
+  * **English / 英訳:** 翻訳結果が表示されます。`Enter` キーまたは「＋ Add to Prompt (追加)」を押すと、カンマ区切りでプロンプト末尾へ自動挿入。「重み付け有効」がONの場合は設定された重み（例: `(tag:1.1)`）が自動適用されます。**送信後も原文・英訳エリアの内容はクリアされず保持される**ため、そのまま続けて「💾 Save Tag (辞書登録)」へ進めます。
+  * **🧹 Clear (クリア):** 原文・英訳の両入力欄を手動で一括クリアし、次の翻訳入力へすぐ移れます。
   * **💾 Save Tag (辞書登録):** ワンクリックで独立ユーザー辞書（`user_tags.json`）に保存。アプリ再起動不要でマトリクス画面に出現し、検索窓でも即座にヒットします。
   * **🔗 Get API Key (DeepL) ＆ ⚙️ API Key:** 無料キー（月50万文字無料）の取得ページを開く公式リンク（居住地言語へ自動リダイレクト）と、キー設定ダイアログ（Windowsレジストリ安全保存）を完備。
 * **重み付け機能 (0.5 ～ 1.5):** テキストを選択して **Apply Weight (tag:w)** を押すと `(tag:1.2)` の形式で重み付けされます。**Enable Weight** にチェックを入れておくと、マトリクスからタグを追加した際に自動で重み付けが適用されます（チェックボックスがオフの時はプルダウン操作が無効化されます）。
@@ -482,7 +496,7 @@ _オフラインマニュアルは [こちらからダウンロードして下�
   * **選択範囲のみのソート（Selection Sort）:** エディタ内でテキストを選択（ドラッグ等）した状態でソートボタンを押すと、**選択された範囲のタグのみがカテゴリ順に整列** され、前後のプロンプトを崩さずにインプレース置換されます。
   * **BREAK構文時のLoRAトリガー自動再配置:** `BREAK` を含む複数ブロックのプロンプトにおいて、BREAK以降や末尾に追加されたLoRAトリガーワードを自動検知し、**第1ブロックの品質ポジティブタグ（`masterpiece`等）の直後（優先スコア 0.5 の位置）** へ自動移動させます。`<lora:...>` タグ本体はプロンプト最末尾へスマート配置されます。
   * **複合重み括弧・Dynamic Promptsの完全保護:** `(tag1, tag2:1.3)` などの複合重み括弧や `{A | B}` 構文を一切破壊せず、内包されたタグに基づき最適なカテゴリ順位へ整列します。
-* **Done! (Clean & Copy to Clipboard):** 余分なカンマやスペースを自動クリーニングし、クリップボードにコピーします。
+* **Done! (Clean & Copy to Clipboard):** 余分なカンマやスペースを自動クリーニングし、`mind break` 等の通常タグを誤変換せず独立した大文字 `BREAK` のみを綺麗に改行整形してクリップボードにコピーします。
 * **Clear と Delete All:**
   * 🗑 **Clear (履歴保持・黄色):** Undo（アンドゥ）履歴を残したままエディタをクリアします。
   * 💣 **Delete All (履歴ごと消去・赤色):** アンドゥ履歴を含め、完全に初期化します。
@@ -501,7 +515,7 @@ AIの描写クオリティを底上げするポジティブタグの管理画面
 * **生プロンプト一括インポート (Bulk Import):** 既存のカンマ区切り呪文を貼り付けるだけで、記号や重みを自動除去して一括登録できます。
 * **選択プレビュー & 順序入れ替え:** 適用リスト内で選択されたタグのみがプレビュー欄に表示され、▲/▼ボタンで出力順序を自在にソート可能。
 * **プリセット保存・起動時自動展開 ＆ 🔄 Call Default:** よく使うポジティブタグの組み合わせを名前付きプリセットとして保存でき、「**⭐ Set as Default**」で次回起動時の標準プリセットに指定して自動展開可能。新設された「**🔄 Call Default**」ボタンで、いつでもワンクリックでデフォルト設定を展開・復元できます。プリセットを選択すると、適用リストへの展開と同時に **すべてのタグが自動的に全選択** され、下部のプレビュー欄にもプロンプトが即座に出力されます。マウスで再選択することなく、そのまま「`Ctrl+Shift+P`」でCockpit先頭へ送信できます（ストック追加時の重複防止ガード付き）。
-* **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** 適用タグを、Cockpitプロンプトの**最先頭**へスマートに挿入します（重複検知ガード付き）。
+* **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** 適用タグを、Cockpitプロンプトの**最先頭**へスマートに挿入し（重複検知ガード付き）、入力欄のカーソルを**最後尾**へ自動移動します。
 
 ---
 
@@ -560,12 +574,13 @@ LoRAタグ `<lora:name:strength>` とトリガーワードの組み合わせを�
 
 ![Gacha_tab](images/Gacha_tab_20260823.jpg)
 
-Google Gemini API（`gemini-3.8-flash`）によるAIプロンプト自動生成機能です。
+Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ `gemini-3.5-flash-lite` へ自動フォールバック）によるAIプロンプト自動生成機能です。
 
-* **APIキー設定 ＆ マスク表示:** APIキーを安全に保存・管理（表示/非表示トグル付き）。
+* **APIキー設定 ＆ マスク表示:** APIキーを安全に保存・管理（従来の `AIza...` 形式と新しい `AQ.` 形式の双方に対応し、`x-goog-api-key` ヘッダーで安全送信。表示/非表示トグル付き）。
+* **高速・非同期生成:** `thinkingLevel: "LOW"` と 90 秒タイムアウト、およびバックグラウンドスレッド（`QThread`）実行により、UI を固めず快適に生成できます。
 * **Surprise Me! (SFW / NSFW / Hardcore):** データベースからランダムにインスピレーションタグを抽出し、AIに斬新なプロンプトを考案させます。
 * **15秒クールダウンガード:** 連打によるAPI制限エラーと残弾浪費を防ぐ安全タイマー。
-* **残弾カウンター ＆ 上限変更（ダブルクリック）:** 本日の残り生成枠を表示（PT時間0時リセット）。ステータス部分を**ダブルクリック**することで、API課金ユーザー向けに1日の上限回数を自由に変更可能です。
+* **残弾カウンター ＆ 上限変更（ダブルクリック）:** 本日の残り生成枠を表示（夏時間 PST/PDT を正確に反映した太平洋時間 `America/Los_Angeles` 0時リセット）。ステータス部分を**ダブルクリック**することで、API課金ユーザー向けに1日の上限回数を自由に変更可能です。
 
 ---
 

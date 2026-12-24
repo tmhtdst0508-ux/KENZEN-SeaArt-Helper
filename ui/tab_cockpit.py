@@ -1,5 +1,5 @@
 """
-Cockpit Tab for KENZEN SeaArt Helper v5.2.0
+Cockpit Tab for KENZEN SeaArt Helper v5.3.0
 Main cockpit for prompt editing, DeepL real-time translation assistant,
 weighting, Dynamic Prompts wrapping ({A | B | C}),
 category sorting with Base Positive & LoRA triggers, two clear buttons (Soft & Hard),
@@ -120,7 +120,7 @@ class TabCockpit(QWidget):
         top_bar.setContentsMargins(2, 0, 2, 0)
         top_bar.setSpacing(12)
 
-        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.2.0</span>")
+        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.3.0</span>")
         lbl_title.setStyleSheet("padding: 2px;")
 
         btn_matrix = QPushButton("📖 Show Dictionary Matrix (辞書マトリクス表示)")
@@ -183,9 +183,17 @@ class TabCockpit(QWidget):
         self.btn_trans_exec.setMinimumWidth(130)
         self.btn_trans_exec.clicked.connect(self.on_translate_exec)
 
+        self.btn_clear_trans = QPushButton("🧹 Clear (クリア)")
+        self.btn_clear_trans.setToolTip("Clears both Source and English translation fields / 原文・英訳の入出力エリアをクリア")
+        self.btn_clear_trans.setProperty("btnType", "danger")
+        self.btn_clear_trans.setFixedHeight(30)
+        self.btn_clear_trans.setMinimumWidth(115)
+        self.btn_clear_trans.clicked.connect(self.on_clear_translation)
+
         h_ja.addWidget(lbl_ja)
         h_ja.addWidget(self.txt_trans_ja, 1)
         h_ja.addWidget(self.btn_trans_exec)
+        h_ja.addWidget(self.btn_clear_trans)
         grp_trans_layout.addLayout(h_ja)
 
         # English Output row & Quick Action Buttons
@@ -308,7 +316,7 @@ class TabCockpit(QWidget):
         self.txt_main.moveCursor(QTextCursor.End)
 
     def insert_at_beginning(self, prefix_text: str):
-        """Inserts text at the very beginning of the prompt."""
+        """Inserts text at the very beginning of the prompt and moves cursor to the end."""
         current = self.txt_main.toPlainText().strip()
         prefix = prefix_text.strip()
         if not prefix:
@@ -318,9 +326,14 @@ class TabCockpit(QWidget):
             combined = f"{prefix}, {current}"
         else:
             combined = prefix
+        self.txt_main.setPlainText(combined)
+        self.txt_main.moveCursor(QTextCursor.End)
+        self.txt_main.ensureCursorVisible()
+
     def receive_positive_prompt(self, pos_prompt: str) -> bool:
         """
-        Inserts positive prompt at the beginning of Cockpit without asking overwrite/append.
+        Inserts positive prompt at the beginning of Cockpit without asking overwrite/append,
+        and moves the cursor to the very end of the prompt editor.
         If EXACT SAME positive prompt is already in Cockpit, shows warning dialog and stops.
         Returns True if inserted successfully, False if aborted.
         """
@@ -337,6 +350,8 @@ class TabCockpit(QWidget):
         if not current:
             self.engine.push_history("")
             self.txt_main.setPlainText(pos_clean)
+            self.txt_main.moveCursor(QTextCursor.End)
+            self.txt_main.ensureCursorVisible()
             return True
 
         # Duplicate check: check if exact pos_clean is equal to or present in current
@@ -352,11 +367,12 @@ class TabCockpit(QWidget):
             )
             return False
 
-        # Insert at the beginning with comma
+        # Insert at the beginning with comma, and move cursor to the end
         self.engine.push_history(current)
         combined = f"{pos_clean}, {current}"
         self.txt_main.setPlainText(combined)
-        self.txt_main.moveCursor(QTextCursor.Start)
+        self.txt_main.moveCursor(QTextCursor.End)
+        self.txt_main.ensureCursorVisible()
         return True
 
     def get_prompt(self) -> str:
@@ -674,9 +690,10 @@ class TabCockpit(QWidget):
                 self.open_deepl_key_dialog()
             return
 
-        # Disable button while translating
+        # Disable buttons while translating
         self.btn_trans_exec.setEnabled(False)
         self.btn_trans_exec.setText("Translating... / 翻訳中...")
+        self.btn_clear_trans.setEnabled(False)
         self.txt_trans_ja.setEnabled(False)
 
         self.deepl_api.set_api_key(api_key)
@@ -688,6 +705,7 @@ class TabCockpit(QWidget):
     def _on_translate_finished(self, translated_text: str):
         self.btn_trans_exec.setEnabled(True)
         self.btn_trans_exec.setText("🌐 Translate (翻訳)")
+        self.btn_clear_trans.setEnabled(True)
         self.txt_trans_ja.setEnabled(True)
         self.txt_trans_en.setText(translated_text)
         self.txt_trans_en.setFocus()
@@ -696,6 +714,7 @@ class TabCockpit(QWidget):
     def _on_translate_error(self, err_msg: str):
         self.btn_trans_exec.setEnabled(True)
         self.btn_trans_exec.setText("🌐 Translate (翻訳)")
+        self.btn_clear_trans.setEnabled(True)
         self.txt_trans_ja.setEnabled(True)
         QMessageBox.warning(
             self,
@@ -704,14 +723,15 @@ class TabCockpit(QWidget):
         )
 
     def on_add_translated_to_prompt(self):
-        """Adds translated English text to Main Prompt Editor."""
+        """Adds translated English text to Main Prompt Editor without clearing translation fields."""
         en_text = self.txt_trans_en.text().strip()
         if not en_text:
             return
 
         self.append_tag(en_text, is_comma=True)
-        
-        # Clear translation inputs for next query
+
+    def on_clear_translation(self):
+        """Manually clears both Source and English translation fields."""
         self.txt_trans_ja.clear()
         self.txt_trans_en.clear()
         self.txt_trans_ja.setFocus()
