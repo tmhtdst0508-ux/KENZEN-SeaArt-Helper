@@ -43,7 +43,7 @@ Get-AuthenticodeSignature -LiteralPath 'C:\path\extracted.exe' |
 
 **確認状況（2026-12-25）**：公開ZIPハッシュとGitHub digest、および公開EXEハッシュとVirusTotal URLは一致しています。配布ファイルのハッシュ再計算、ZIP内EXEとの対応、署名者・署名の有効性は未確認です。ハッシュ一致やVirusTotalの未検出は、安全性を保証しません。不一致や警告がある場合は実行を保留してください。
 
-**Status (2026-10-28):** The published ZIP hash matches GitHub’s digest, and the published EXE hash matches the VirusTotal URL. Independent file hashing, correspondence with the EXE inside the ZIP, and signer/signature validity remain unverified. Matching hashes or no VirusTotal detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
+**Status (2026-12-25):** The published ZIP hash matches GitHub’s digest, and the published EXE hash matches the VirusTotal URL. Independent file hashing, correspondence with the EXE inside the ZIP, and signer/signature validity remain unverified. Matching hashes or no VirusTotal detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
 ---
 
@@ -656,9 +656,9 @@ KENZEN SeaArt Helper のソースコードには MIT License が適用されま�
 
 警告やハッシュの不一致がある場合は、実行を保留し、入手元、対象ファイル、検出内容、署名情報を確認してください。警告が出たことだけを理由に、除外登録や保護機能の回避を推奨するものではありません。
 
-### ダウンロード後の検証（v5.2.0）
+### ダウンロード後の検証（v5.3.0）
 
-実行前に、[v5.2.0の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.2.0)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
+実行前に、[v5.3.0の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.3.0)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
 
 
 **さあ、進化した独立コックピットで、良きKENZENなるAIライフを！😊**
