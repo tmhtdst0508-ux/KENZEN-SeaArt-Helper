@@ -19,7 +19,7 @@ Before running, verify the ZIP and extracted EXE separately.
 
 | 対象 / Target | 公開値 / Published value |
 |---|---|
-| `KENZEN_SeaArt_Helper_v5.3.0.zip` — GitHub digest | `37f220c48ac662fac26f93159f935db1884c4bc5d6f9639746b20c76008cb8d4` |
+| `KENZEN_SeaArt_Helper_v5.3.0.zip` — GitHub digest | `f57dacb9b66af130ac404967f58019068ab294e2a1f4c17e327ea94cf8d48901` |
 | EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.3.0.exe`）— SHA-256 | `4e1c16fc76eadfe71be8ff6a12a9cdc9fc0b3f12905eb1e3b2190718c049b423` |
 
 1. **ZIP**：ダウンロードしたZIPのSHA-256を、上記digestの`sha256:`以降と比較してください。  
