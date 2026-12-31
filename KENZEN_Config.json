@@ -1,6 +1,6 @@
 {
   "Settings": {
-    "AppName": "KENZEN SeaArt Helper v5.3.0",
+    "AppName": "KENZEN SeaArt Helper v5.4.0",
     "GachaCount": 0,
     "MaxGachaQuota": 15,
     "LastPTDate": "2026-09-20",
@@ -11,10 +11,11 @@
     "DefaultWeight": "1.1",
     "DefaultPositivePreset": "",
     "DefaultNegativePreset": "",
-    "DefaultLoRAPreset": ""
+    "DefaultLoRAPreset": "",
+    "BridgeTarget": "auto"
   },
   "PositivePresets": {
-    "REED_XXX_illustrious_SDXL": [
+    "REED XXX illustrious SDXL": [
       "masterpiece",
       "best quality",
       "amazing quality",
@@ -22,24 +23,36 @@
     ]
   },
   "NegativePresets": {
-    "REED_XXX_illustrious_SDXL": [
+    "REED XXX illustrious SDXL": [
       "lowres",
-      "bad anatomy",
-      "bad hands",
-      "text",
-      "error",
-      "missing fingers",
-      "extra digit",
-      "fewer digits",
-      "cropped",
+      "early",
+      "sketch",
+      "monochrome",
+      "greyscale",
       "worst quality",
-      "low quality",
+      "bad_quality",
       "normal quality",
-      "jpeg artifacts",
-      "signature",
+      "lowres",
+      "anatomical nonsense",
+      "bad anatomy",
+      "anatomical nonsense",
       "watermark",
-      "username",
-      "blurry"
+      "simple background",
+      "transparent",
+      "bad_feet",
+      "bad_hands",
+      "logo",
+      "text",
+      "bad_anatomy",
+      "signature",
+      "face backlighting",
+      "(worst quality, bad quality:1.2)",
+      "jpeg artifacts",
+      "censored",
+      "extra digit",
+      "ugly",
+      "deformed anatomy",
+      "bad proportions"
     ]
   },
   "PositiveStock": [

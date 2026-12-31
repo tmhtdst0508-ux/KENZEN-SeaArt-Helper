@@ -1,5 +1,5 @@
 """
-Prompt Engine for KENZEN SeaArt Helper v5.3.0
+Prompt Engine for KENZEN SeaArt Helper v5.4.0
 Handles prompt cleaning (standardizing comma spacing, clean BREAK lines),
 category hierarchy sorting with Base Positive (score 0.0), LoRA triggers (score 0.5),
 Dynamic Prompts wrapping ({A | B | C}), weight formatting, and undo history.
@@ -591,8 +591,18 @@ class PromptEngine:
                 clean_lower = clean_tag.lower()
                 clean_norm = clean_lower.replace("_", " ").replace("-", " ")
 
+                # Helper check for single or compound weighted Base Positive tags e.g. (masterpiece, best quality:1.2)
+                is_base_pos = (clean_lower in BASE_POSITIVE_TAGS or clean_norm in BASE_POSITIVE_TAGS)
+                if not is_base_pos and "," in clean_lower:
+                    inner_bp_parts = [p.strip() for p in clean_lower.split(",") if p.strip()]
+                    if inner_bp_parts and all(
+                        (p in BASE_POSITIVE_TAGS or p.replace("_", " ").replace("-", " ") in BASE_POSITIVE_TAGS)
+                        for p in inner_bp_parts
+                    ):
+                        is_base_pos = True
+
                 # 2-1. Base Positive (Score 0.0)
-                if clean_lower in BASE_POSITIVE_TAGS or clean_norm in BASE_POSITIVE_TAGS:
+                if is_base_pos:
                     score = 0.0
                 # 2-2. LoRA Trigger (Score 0.5)
                 elif clean_lower in registered_lora_triggers or clean_norm in registered_lora_triggers:

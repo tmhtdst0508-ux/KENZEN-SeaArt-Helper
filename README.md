@@ -12,15 +12,15 @@
 💬 開発理念なんかを、[ディスカッションスレッド](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/discussions)に書いています。お手柔らかに！
 
 ---
-### v5.3.0 ファイル検証 / File verification
+### v5.4.0 ファイル検証 / File verification
 
 実行前に、ZIPと展開後のEXEをそれぞれ照合してください。  
 Before running, verify the ZIP and extracted EXE separately.
 
 | 対象 / Target | 公開値 / Published value |
 |---|---|
-| `KENZEN_SeaArt_Helper_v5.3.0.zip` — GitHub digest | `f57dacb9b66af130ac404967f58019068ab294e2a1f4c17e327ea94cf8d48901` |
-| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.3.0.exe`）— SHA-256 | `4e1c16fc76eadfe71be8ff6a12a9cdc9fc0b3f12905eb1e3b2190718c049b423` |
+| `KENZEN_SeaArt_Helper_v5.4.0.zip` — GitHub digest | `ff59dde73257c93fe6a4db3bd532a62f4b43f2138a1fcab747c16c7031c820ad` |
+| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.4.0.exe`）— SHA-256 | `73551856b890a5201930751621c0b8523bea465c93cf41277d4877b04372d4f2` |
 
 1. **ZIP**：ダウンロードしたZIPのSHA-256を、上記digestの`sha256:`以降と比較してください。  
    **ZIP:** Compare the downloaded ZIP’s SHA-256 with the digest above, excluding `sha256:`.
@@ -28,7 +28,7 @@ Before running, verify the ZIP and extracted EXE separately.
 2. **EXE**：ZIPを展開し、対象EXEのSHA-256を上記EXE値と比較してください。ZIPとEXEのハッシュは別の値です。  
    **EXE:** Extract the ZIP and compare the executable’s SHA-256 with the EXE value above. ZIP and EXE hashes are separate values.
 
-3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash](https://www.virustotal.com/gui/file/4e1c16fc76eadfe71be8ff6a12a9cdc9fc0b3f12905eb1e3b2190718c049b423)で解析日時と検出内容を確認してください。  
+3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash]()で解析日時と検出内容を確認してください。  
    Check the report’s analysis date and detections.
 
 4. **署名 / Signature**：Windows PowerShellで以下を実行し、署名状態と署名者証明書を確認してください。パスは実際のファイルに置き換えてください。  
@@ -41,9 +41,9 @@ Get-AuthenticodeSignature -LiteralPath 'C:\path\extracted.exe' |
     Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
 ```
 
-**確認状況（2026-12-25）**：公開ZIPハッシュとGitHub digest、および公開EXEハッシュとVirusTotal URLは一致しています。配布ファイルのハッシュ再計算、ZIP内EXEとの対応、署名者・署名の有効性は未確認です。ハッシュ一致やVirusTotalの未検出は、安全性を保証しません。不一致や警告がある場合は実行を保留してください。
+**確認状況（2027-1-1）**：公開ZIPハッシュとGitHub digest、および公開EXEハッシュとVirusTotal URLは一致しています。配布ファイルのハッシュ再計算、ZIP内EXEとの対応、署名者・署名の有効性は未確認です。ハッシュ一致やVirusTotalの未検出は、安全性を保証しません。不一致や警告がある場合は実行を保留してください。
 
-**Status (2026-12-25):** The published ZIP hash matches GitHub’s digest, and the published EXE hash matches the VirusTotal URL. Independent file hashing, correspondence with the EXE inside the ZIP, and signer/signature validity remain unverified. Matching hashes or no VirusTotal detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
+**Status (2027-1-1):** The published ZIP hash matches GitHub’s digest, and the published EXE hash matches the VirusTotal URL. Independent file hashing, correspondence with the EXE inside the ZIP, and signer/signature validity remain unverified. Matching hashes or no VirusTotal detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
 ---
 
@@ -56,9 +56,9 @@ I am Tomohito Fujikawa (aka "D.S.T." or "Deeste"). I am a writer who has spent a
 That is exactly why I forged this tool for my comrades (read: you degenerates). **KENZEN SeaArt Helper** is the ultimate standalone cockpit for AI mages wielding SeaArt and Stable Diffusion.
 
 **How to Download & Launch**
-1. Download `KENZEN_SeaArt_Helper_v5.3.0.zip` from the GitHub Releases.
+1. Download `KENZEN_SeaArt_Helper_v5.4.0.zip` from the GitHub Releases.
 2. Extract the ZIP file to any local folder on your PC (e.g. `C:\Tools\KENZEN_SeaArt_Helper`). *(Notice: Do NOT run directly from Cloud sync folders like OneDrive or Dropbox!)*
-3. Double-click `KENZEN_SeaArt_Helper_v5.3.0.exe` to launch immediately. No installation or Excel setup required!
+3. Double-click `KENZEN_SeaArt_Helper_v5.4.0.exe` to launch immediately. No installation or Excel setup required!
 
 <a id="created-with-kenzen-seaart-helper"></a>
 ## 🔞 Created with KENZEN SeaArt Helper
@@ -124,20 +124,20 @@ The story-driven adult AI CG collections created using KENZEN SeaArt Helper.
 
  ---
 <a id = "whatsnew"></a>
-## 🚀 Release v5.3.0: Gemini Auto-Fallback, DeepL Workflow Polish & 165 New Tags! ⚡🌐🏷️
+## 🚀 Release v5.4.0: Direct Browser Transfer, 1-Tag Copy, Weighted Presets & Personality Category! 🚀📋🏷️
 
-* 🤖 **Gacha! Smart Gemini Auto-Fallback & Speed Optimization:** Uses `gemini-3.8-flash` by default and automatically retries with lightweight, high-throughput `gemini-3.5-flash-lite` ONLY when HTTP `429` (rate limit) or `503` (server congestion) occurs. Also tuned with `thinkingLevel: "LOW"`, extended timeout (90s), non-blocking background thread execution (`QThread`), support for Google's newer `AQ.` API key format (`x-goog-api-key` header), and DST-accurate Pacific Time (`America/Los_Angeles`) quota reset.
-* 🌐 **DeepL Translation Workflow Improvement & Manual Clear Button:** Sending translated tags to the Cockpit no longer auto-clears the Source/English fields, keeping the **Translate → Add to Prompt → Save to User Dictionary** workflow uninterrupted. Added a dedicated manual **🧹 Clear** button to clear both fields whenever you are ready.
-* 🎯 **Cursor-to-End on Positive Prompt Insertion (`Ctrl+Shift+P`):** Inserting positive tags into the Cockpit (both via button and `Ctrl+Shift+P`) now automatically moves the cursor to the very end of the prompt editor for seamless follow-up editing.
-* 🐛 **`mind break` / `BREAK` Parsing Edge-Case Fix:** Fixed an edge-case bug where tags containing the word `break` (such as `mind break` followed by a comma) could be mistakenly converted into a Stable Diffusion `BREAK` line break during prompt cleaning or sorting.
-* 🏷️ **Database Expansion & Deduplication (+165 New Tags, 1,743 Total):** Added 165 new tags (Records #1590–#1754), recategorized 3 fluid-drip tags (`pee drip`, `saliva drip`, `precum drip`) into Body Fluids, consolidated 10 duplicate records, and fixed Sample Prompt #14. See [`docs/New_Tags_v5.3.0.pdf`](docs/New_Tags_v5.3.0.pdf) for the complete changelog.
+* 🚀 **Direct Browser Prompt Transfer (SD WebUI & SeaArt):** Added a loopback-only local bridge server (`127.0.0.1:17865`), a Target selector (`Auto (All)` / `SD WebUI` / `SeaArt`), and a one-click **`🚀 Send to WebUI / SeaArt (Positive + Negative)` (`Ctrl+Shift+S`)** button in the Cockpit tab. Paired with the bundled cross-browser userscript (`KENZEN_js/kenzen_bridge.user.js` for Chromium & Firefox via Tampermonkey / Violentmonkey — see [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt)), prompts flow straight into active SD WebUI (`txt2img`/`img2img`) or SeaArt windows with built-in safety guards and a live **Pull Latest** menu.
+* 📋 **Tag Matrix 1-Tag Single Clipboard Copy (`Ctrl+Click` / `Middle-Click`):** **Ctrl+Left-Click** or **Middle-Click** any tag in the Tag Matrix (official DB or User Dictionary) to copy that single tag directly to the Windows clipboard without altering the Cockpit prompt — ideal for fast Inpaint tweaks.
+* ⚖️ **Weighted Positive & Negative Presets + Updated REED Default:** Preserves parenthesized and weighted expressions like `(worst quality, bad quality:1.2)` intact when saving presets, adding stock tags, appending LoRA negatives, or sorting Cockpit base positives. Renamed the default Positive & Negative preset to **`REED XXX illustrious SDXL`** and updated its default Negative preset to the exact 29-item recommended list.
+* ✨ **New Category `6. 性格(Personality)` (42 Official Categories + User Dictionary):** Extracted 6 character personality tags (`calm`, `serious`, `confident`, `dignified`, `innocent`, `seductive`) from `Expressions` into a dedicated `性格(Personality)` category placed right after `Relationship` for optimal Stable Diffusion comprehension, updating Cockpit **Sort Prompts (42 Categories)** and **Gacha!** AI prompt ordering.
+* 🏷️ **Database Expansion & Tag Spacing Fix (+32 New Tags, 1,775 Total):** Added 32 new tags across categories, moved `pussy juice drip` into `Body fluids`, and standardized `1 girl, solo` → `1girl, solo` and `2 girls` → `2girls` across both `tags.db` and all 15 sample prompts. See [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) for the complete changelog.
 ---
 
-# ■ KENZEN SeaArt Helper Manual (v5.3.0)
+# ■ KENZEN SeaArt Helper Manual (v5.4.0)
 
-_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.3.0.pdf)_
+_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.4.0.pdf)_
 
-**TL;DR:** This is a standalone desktop application specialized in building, weighting, and managing NSFW generation prompts for SeaArt & Stable Diffusion. Includes SQLite-backed 41-category matrix, LoRA managers, and AI Gacha alchemy powered by Google Gemini API.
+**TL;DR:** This is a standalone desktop application specialized in building, weighting, and managing NSFW generation prompts for SeaArt & Stable Diffusion. Includes SQLite-backed 42-category matrix, Direct Browser Transfer (SD WebUI & SeaArt), LoRA managers, and AI Gacha alchemy powered by Google Gemini API.
 
 ---
 
@@ -157,21 +157,21 @@ _Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Help
 <a id = "en2-0"></a>
 ### 2-0. Tag Matrix Window (Tag & Sample Database)
 
-![Tag_Matrix](images/Tag_matrix_20260823.jpg)
+![Tag_Matrix](images/Tag_matrix_20270101.jpg)
 
 
-The Dictionary Matrix displays all 41 categories (0. Particles/Prepositions through 40. Censorship Fixes & Others) in an intuitive side-by-side layout:
+The Dictionary Matrix displays all 42 official categories (0. Particles/Prepositions through 41. Censorship Fixes & Others, including the new Category `6. 性格(Personality)`) plus Category 42 User Dictionary in an intuitive side-by-side layout:
 * **Tag Matrix Tab:** Displays categories across scrollable columns with Japanese labels on the left and English prompt tags on the right. Clicking a tag immediately transfers it to the Cockpit!
 * **Sample Prompts Tab:** A built-in repository of master-crafted prompt archetypes ready to load directly into the Cockpit.
-* - **Two copy modes:** Left-clicking a tag copies it with a comma and a half-width space (, ), while right-clicking copies it with just a half-width space ( ) and sends it to Cockpit. For example, if you want to type “`sitting on chair`” left-click to copy “`sitting`,” right-click to copy “`on`” (without the comma), and then right-click again to copy “`chair`.”
-* **Quick Search & Jump (A-Z Sorted & 3-Pulse Flash):** All tags within each category are strictly sorted alphabetically by English prompt (A–Z, case-insensitive). Searching via Enter or **Next ▶** immediately scrolls directly to the matched cell and highlights it with a vivid 3-pulse yellow flash (`#FEF08A` / `#F59E0B`), sequentially looping through subsequent matches. The Jump dropdown instantly navigates across all 41 categories (including Category 0. Particles/Prepositions).
+* **Three copy modes:** Left-clicking a tag copies it with a comma and a half-width space (`, `) to the Cockpit, while right-clicking copies it with just a half-width space (` `). For example, if you want to type "`sitting on chair`" left-click "`sitting`," right-click "`on`" (without the comma), and right-click "`chair`." Additionally, **Ctrl+Left-Click** or **Middle-Click** copies **that single tag alone** directly to the Windows clipboard **without modifying the Cockpit prompt** (ideal for quick Inpaint tweaks, with non-blocking green flash feedback).
+* **Quick Search & Jump (A-Z Sorted & 3-Pulse Flash):** All tags within each category are strictly sorted alphabetically by English prompt (A–Z, case-insensitive). Searching via Enter or **Next ▶** immediately scrolls directly to the matched cell and highlights it with a vivid 3-pulse yellow flash (`#FEF08A` / `#F59E0B`), sequentially looping through subsequent matches. The Jump dropdown instantly navigates across all 42 official categories (including Category 0. Particles/Prepositions and Category 6. Personality) plus Category 42 User Dictionary.
 
 ---
 
 <a id = "en_2-1"></a>
 ### 2-1. "Cockpit" Tab
 
-![Cockpit_tab](images/Cockpit_tab_20261225.jpg)
+![Cockpit_tab](images/Cockpit_tab_20270101.jpg)
 
 The central command center for assembling, tweaking, and finalizing your generation prompts.
 
@@ -184,11 +184,12 @@ The central command center for assembling, tweaking, and finalizing your generat
   * **💾 Save Tag:** Saves the pair to your independent User Dictionary (`user_tags.json`) and reflects it immediately in the Tag Matrix and search.
 * **Weight Controls (0.5 – 1.5):** Select any text block and click **Apply Weight (tag:w)** to wrap it into `(tag:weight)`. Toggle **Enable Weight** for automatic single-tag weighting upon addition (weight pulldown is strictly locked until the checkbox is enabled).
 * **Wrap Dynamic Prompts (`{A | B | C}`):** Instantly formats comma-separated tokens into Dynamic Prompts syntax `{optionA | optionB | optionC}` (or unwraps back), with robust preservation for single tags that inherently contain commas (such as `ass up, face down`).
-* **Sort Prompts (41 Categories & Smart Hierarchy):** Re-organizes chaotic prompt strings strictly according to Base Positive rules, LoRA triggers, and the 41 database categories.
+* **Sort Prompts (42 Categories & Smart Hierarchy):** Re-organizes chaotic prompt strings strictly according to Base Positive rules, LoRA triggers, and the 42 database categories (including `6. 性格(Personality)`).
   * **Selection Range Sort:** When text is highlighted/selected in the editor, clicking **Sort Prompts** sorts **ONLY the selected text range** by database category order, replacing it in-place without altering surrounding prompts.
   * **Multi-BREAK & LoRA Trigger Relocation:** When sorting across entire prompts containing `BREAK` syntax, registered LoRA triggers (even if added after BREAK or separated without commas) are automatically extracted and relocated into the **1st block immediately following Base Positive quality tags** (Score 0.5), while `<lora:...>` blocks are neatly positioned at the prompt tail.
   * **Nested Bracket & Dynamic Prompts Protection:** Compound weighted groups like `(tag1, tag2:1.3)` and Dynamic Prompts `{optionA | optionB}` are preserved completely intact and evaluated by their internal tags for optimal category positioning.
 * **Done! (Clean & Copy to Clipboard):** Scrubs duplicate commas/spaces, sanitizes the prompt, safely preserves normal tags containing the word `break` (e.g. `mind break`) while cleanly formatting standalone uppercase `BREAK` lines, and copies to the Windows clipboard.
+* **🚀 Send to WebUI / SeaArt (Positive + Negative) [`Ctrl+Shift+S`] & Target Selector:** Directly injects both the cleaned Cockpit Positive prompt and the active Negative tab prompt into Stable Diffusion WebUI (AUTOMATIC1111 / Forge / reForge) or SeaArt.ai via a loopback-only local bridge (`127.0.0.1:17865`). Choose `Auto (All)`, `SD WebUI`, or `SeaArt` in the Target dropdown. One-time setup requires installing `KENZEN_js/kenzen_bridge.user.js` in Tampermonkey or Violentmonkey (Chromium & Firefox — see [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt)). Includes built-in safety guards (SD WebUI transfers only on `txt2img`/`img2img`; SeaArt supports global multi-language UIs and safely aborts if Negative is closed inside Advanced Settings) plus a floating browser `KENZEN` pill with **Pull Latest** and optional `DEBUG_MODE`.
 * **Soft Clear vs Hard Clear:**
   * 🗑 **Clear (Yellow):** Clears the text editor while safely preserving Undo history.
   * 💣 **Delete All (Red):** Completely clears text and wipes all Undo history after confirmation.
@@ -206,7 +207,7 @@ Manage and deploy your standard positive quality boosters.
 * **Dual Listbox Layout:** Manage your library in the **Stock** listbox on the left, and curate active tags in the **Applied** listbox on the right.
 * **Bulk Import:** Paste raw comma-separated prompt dumps to strip brackets, clean weights, and extract clean tokens into your stock.
 * **Selection Preview & Reordering:** Live preview reflecting selected items in the Applied list, with dedicated Up/Down reordering controls.
-* **Preset Management & Auto-Deploy with 🔄 Call Default:** Save named Positive presets and assign a startup **Default Preset** via **⭐ Set as Default** to automatically deploy them on application launch. Click **🔄 Call Default** at any time to instantly restore or apply your default preset. Selecting any preset from the dropdown automatically populates the Applied list, **selects all items immediately**, and outputs the full comma-separated prompt to the Preview Box for instant dispatch (`Ctrl+Shift+P`) without manual re-selection. Includes strict case-insensitive duplicate prevention when adding tags to stock.
+* **Preset Management, Weighted Preservation & Auto-Deploy with 🔄 Call Default:** Save named Positive presets (preserving parenthesized and weighted expressions like `(masterpiece, best quality:1.2)` intact) and assign a startup **Default Preset** via **⭐ Set as Default** (default: **`REED XXX illustrious SDXL`**) to automatically deploy them on application launch. Click **🔄 Call Default** at any time to instantly restore or apply your default preset. Selecting any preset from the dropdown automatically populates the Applied list, **selects all items immediately**, and outputs the full comma-separated prompt to the Preview Box for instant dispatch (`Ctrl+Shift+P`) without manual re-selection. Includes strict case-insensitive duplicate prevention when adding tags to stock.
 * **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** Automatically injects the applied positive tags to the *very beginning* of the Cockpit prompt with strict duplicate detection, and moves the editor cursor to the **end** of the prompt for immediate follow-up editing.
 
 ---
@@ -218,7 +219,7 @@ Manage and deploy your standard positive quality boosters.
 
 Manage your essential negative blacklist prompts.
 
-* **Dual Listbox (Stock & Applied) with Auto-Deploy & 🔄 Call Default:** Mirroring the Positive tab, curate active negative tags seamlessly. Designated default presets automatically deploy upon application launch, and can be restored at any time via **🔄 Call Default**. Selecting any Negative preset instantly populates the Applied list, selects all items, and generates the active preview for one-click clipboard copying. Duplicate stock tags are automatically skipped.
+* **Dual Listbox (Stock & Applied) with Weighted Presets, Auto-Deploy & 🔄 Call Default:** Mirroring the Positive tab, curate active negative tags seamlessly and save formatted/weighted expressions such as `(worst quality, bad quality:1.2)` intact inside presets (default: **`REED XXX illustrious SDXL`** with the recommended 29-item sequence). Designated default presets automatically deploy upon application launch, and can be restored at any time via **🔄 Call Default**. Selecting any Negative preset instantly populates the Applied list, selects all items, and generates the active preview for one-click clipboard copying or Direct Browser Transfer. Duplicate stock tags are automatically skipped.
 * **Negative Weighting (1.0 – 1.5):** Apply fine-tuned emphasis weights directly to negative tokens within the Preview box.
 * **LoRA Negative Receiver:** Direct bridge receiving recommended negative tags dispatched from the LoRA tab.
 * **Direct Clipboard Copy:** Copies sanitized negative tag chains straight to your clipboard.
@@ -346,9 +347,9 @@ Refer to the VirusTotal reports and SHA-256 values provided for each release. Vi
 
 If a warning appears or a hash does not match, postpone execution and check the download source, affected file, detection details, and signature information. A warning alone is not a reason to add an antivirus exclusion or bypass protection.
 
-### Verify your download (v5.3.0)
+### Verify your download (v5.4.0)
 
-Before running, follow the [v5.3.0 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.3.0): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
+Before running, follow the [v5.4.0 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.0): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
 ---
 
@@ -362,9 +363,9 @@ Before running, follow the [v5.3.0 verification information](https://github.com/
 だからこそ、同志たち（と書いて「お前等」と読む）のためにこのツールを錬成しました。**KENZEN SeaArt Helper**は、SeaArtとStable Diffusionを駆使するAI術師のための究極のスタンドアロン・コックピットです。
 
 **ダウンロードと起動方法**
-1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.3.0.zip` をダウンロードします。
+1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.4.0.zip` をダウンロードします。
 2. PC上の任意のローカルフォルダ（例：`C:\Tools\KENZEN_SeaArt_Helper`）にZIPを解凍します。（※OneDriveやDropbox等のクラウド同期フォルダ直下には置かないでください）
-3. フォルダ内の `KENZEN_SeaArt_Helper_v5.3.0.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
+3. フォルダ内の `KENZEN_SeaArt_Helper_v5.4.0.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
 
 <a id="created-with-kenzen-jp"></a>
 ## 🔞 KENZEN SeaArt Helperによる制作例
@@ -429,20 +430,20 @@ KENZEN SeaArt Helperを使用して制作した、物語連動型AI成人向けC
 - [6. トラブルシューティング ＆ FAQ](#ja_6)
 
 <a id = "whatsnew_jp"></a>
-## 🚀 【v5.3.0 リリース！】: Gemini自動フォールバック、DeepLワークフロー改善 ＆ 新タグ165件追加！⚡🌐🏷️
+## 🚀 【v5.4.0 リリース！】: WebUI/SeaArt直接転送、1タグ単体コピー、重み付きプリセット対応 ＆ 「性格」カテゴリ新設！🚀📋🏷️
 
-* 🤖 **Gacha! Gemini API 自動フォールバック ＆ 高速化:** 通常は `gemini-3.8-flash` を使用し、無料枠のレート制限（HTTP `429`）やサーバー混雑（HTTP `503`）時のみ軽量・高回転な `gemini-3.5-flash-lite` で自動再試行。さらに `thinkingLevel: "LOW"` 指定・タイムアウト延長（90秒）・バックグラウンドスレッド（`QThread`）実行によるUIフリーズ防止・新形式APIキー（`AQ.`）対応・夏時間（PST/PDT）対応の太平洋時間リセットを実装。
-* 🌐 **DeepL翻訳ワークフロー改善 ＆ 手動クリアボタン追加:** 英訳をCockpitへ送信しても原文・英訳エリアを自動クリアしない仕様に変更し、「翻訳表示 → タグ挿入 → ユーザー辞書登録」の一連の流れが途切れなくなりました。任意のタイミングで一括消去できる **🧹 Clear (クリア)** ボタンを新設しています。
-* 🎯 **ポジティブプロンプト挿入時のカーソル末尾移動（`Ctrl+Shift+P` 対応）:** ポジティブプロンプト挿入後にエディタのカーソルを最後尾へ自動移動するようにし、そのまま続けてタグ追記や手入力が行えるようになりました。
-* 🐛 **`mind break` タグの `BREAK` 誤判定バグ修正:** `"mind break"` のように単語内に `break` を含むタグの直後にカンマがある状態で整形・ソートを行うと、Stable Diffusion の `BREAK`（改行）として誤変換されるエッジケースを修正しました。
-* 🏷️ **タグ辞書大幅拡充 ＆ 重複整理（+165件追加・全1,743件）:** `tags.db` に新たに165件のタグ（レコード #1590～#1754）を追加し、体液系3タグ（`pee drip`, `saliva drip`, `precum drip`）のカテゴリ適正化、重複タグ10件の統合整理、およびサンプルプロンプト #14 の修正を実施しました。詳細は [`docs/New_Tags_v5.3.0.pdf`](docs/New_Tags_v5.3.0.pdf) をご覧ください。
+* 🚀 **SD WebUI / SeaArt プロンプト直接転送機能（`KENZEN_js` 同梱）:** ローカル専用ブリッジサーバー（`127.0.0.1:17865`）と、Cockpitタブの送信先切替（`Auto (All)` / `SD WebUI` / `SeaArt`）および **`🚀 Send to WebUI / SeaArt (Positive + Negative)`（`Ctrl+Shift+S`）** ボタンを新設。Chromium / Firefox 両対応のユーザースクリプト（`KENZEN_js/kenzen_bridge.user.js`、Tampermonkey / Violentmonkey 対応 — 導入手順は [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt) を参照）により、ポジティブ＋ネガティブをワンクリックで直接流し込めます。
+* 📋 **マトリクス「1タグ単体クリップボードコピー」（`Ctrl+左クリック` / `中クリック`）:** 辞書マトリクス上の任意のタグ（公式DB・ユーザー登録タグ両方）を **Ctrl+左クリック** または **中クリック** するだけで、Cockpitのプロンプトを一切変更せずその1タグのみを直接クリップボードへコピー可能になりました。Inpaintでの部分修正などに最適です。
+* ⚖️ **重み付きポジティブ・ネガティブプリセット対応 ＆ デフォルト刷新:** プレビュー欄で整形した `(worst quality, bad quality:1.2)` などのカッコ・重み付き表現を破壊せずそのままプリセット登録・展開・ソートできるように改善。デフォルトプリセット名を **`REED XXX illustrious SDXL`** に統一し、ネガティブの初期値も推奨29タグ構成（順序・重み付き厳守）へ更新しました。
+* ✨ **新カテゴリ「`6. 性格(Personality)`」新設（公式42カテゴリ＋ユーザー辞書）:** 表情カテゴリからキャラクターの性格を表す6タグ（`calm`, `serious`, `confident`, `dignified`, `innocent`, `seductive`）を独立抽出し、Stable Diffusionが理解しやすい「関係性」直後の位置へ配置。Cockpit階層ソート（42カテゴリ準拠）およびGacha! AIプロンプト構成順も連動更新しました。
+* 🏷️ **タグ辞書拡充 ＆ スペース表記統一（+32件追加・全1,775件）:** `tags.db` に32件の新規タグを追加し、`pussy juice drip` を `体液(Body fluids)` カテゴリへ移動するとともに、`1 girl, solo` → `1girl, solo`、`2 girls` → `2girls` のスペース除去をタグ辞書およびサンプルプロンプト全15件へ反映しました。詳細は [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) をご覧ください。
 ---
 
-# ■ KENZEN SeaArt Helper マニュアル（v5.3.0）
+# ■ KENZEN SeaArt Helper マニュアル（v5.4.0）
 
-_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.3.0.pdf)_
+_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.4.0.pdf)_
 
-**要約：SeaArt及びStable Diffusionでの、NSFW・高精度プロンプト構築と管理に特化したスタンドアロンデスクトップツールです。SQLiteによる41カテゴリの辞書マトリクス、LoRA鍛冶場、Google Gemini APIによるAIガチャ錬成を搭載しています。**
+**要約：SeaArt及びStable Diffusionでの、NSFW・高精度プロンプト構築と管理に特化したスタンドアロンデスクトップツールです。SQLiteによる42カテゴリの辞書マトリクス、WebUI / SeaArtへのワンクリック直接転送、LoRA鍛冶場、Google Gemini APIによるAIガチャ錬成を搭載しています。**
 
 ---
 
@@ -464,21 +465,21 @@ _オフラインマニュアルは [こちらからダウンロードして下�
 <a id = "ja_2-0"></a>
 ### 2-0. 辞書マトリクスウィンドウ（Tag & Sample Database）
 
-![Tag_Matrix](images/Tag_matrix_20260823.jpg)
+![Tag_Matrix](images/Tag_matrix_20270101.jpg)
 
-41カテゴリ（0.接続助詞・前置詞 ～ 40.修正その他）の全タグを一覧できる専用ウィンドウです。
+公式42カテゴリ（0.接続助詞・前置詞 ～ 41.修正その他、新設の `6. 性格(Personality)` を含む）の全タグを一覧できる専用ウィンドウです。
 * **タグ辞書マトリクス:** カテゴリごとに左列（日本語ラベル）、右列（英語タグ）がセットで並びます。セルをクリックするだけで、即座にCockpitのプロンプト末尾へ転送されます。
-* **2つのコピーモード:**タグを左クリックすると、「`, `」（カンマと半角スペース）で、右クリックすると、「` `」（半角スペースのみ）でコピーされ、Cockpitへ送られます。例えば、「`sitting on chair`」としたい場合、「`sitting`」で左クリックコピー、「`on`」で右クリックコピー（カンマなし）「`chair`」で再度右クリックコピーすればOKです。
+* **3つのコピーモード:** タグを左クリックすると「`, `」（カンマと半角スペース）で、右クリックすると「` `」（半角スペースのみ）でCockpitへ送られます。例えば「`sitting on chair`」としたい場合、「`sitting`」を左クリック、「`on`」を右クリック（カンマなし）、「`chair`」を再度右クリックすればOKです。さらに、**Ctrl+左クリック** または **中クリック（ホイール押し込み）** すると、Cockpitのプロンプトを一切変更せず **その1タグのみを直接クリップボードへコピー** します（Inpaintでの部分修正等に最適・緑色フラッシュ通知付き）。
 * **サンプルプロンプト集:** 作者厳選のシチュエーション呪文を収録。ワンクリックでCockpitへ展開し、ベース呪文として活用できます。
-* **★ ユーザー登録タグ（カテゴリ41）の統合表示:** ユーザーが登録した自作タグは、専用のゴールド枠（`#FEFCE8` / `#FDE047`）で「★ ユーザー登録タグ」セクションとして一覧表示されます。各タグには「×」ボタンが付き、不要になったタグをワンクリックで確認付き削除できます。
-* **クイック検索 & カテゴリジャンプ（A〜Zアルファベット順＆3回点滅ハイライト）:** 各カテゴリ内のタグは英語プロンプトのアルファベット順（A〜Z・大文字小文字不問）で整列しています。検索バーにキーワードを入力して Enter または「Next ▶」を押すと、該当セルへ即座にスクロールして鮮やかな黄色で3回点滅（Flash）し、連続押下で次候補へ順次巡回ジャンプします。公式タグとユーザー登録タグを横断して検索可能です。カテゴリジャンプのコンボボックスからは全カテゴリへ瞬時に移動・最上部復帰できます。
+* **★ ユーザー登録タグ（カテゴリ42）の統合表示:** ユーザーが登録した自作タグは、専用のゴールド枠（`#FEFCE8` / `#FDE047`）で「★ ユーザー登録タグ」セクションとして一覧表示されます。各タグには「×」ボタンが付き、不要になったタグをワンクリックで確認付き削除できます。
+* **クイック検索 & カテゴリジャンプ（A〜Zアルファベット順＆3回点滅ハイライト）:** 各カテゴリ内のタグは英語プロンプトのアルファベット順（A〜Z・大文字小文字不問）で整列しています。検索バーにキーワードを入力して Enter または「Next ▶」を押すと、該当セルへ即座にスクロールして鮮やかな黄色で3回点滅（Flash）し、連続押下で次候補へ順次巡回ジャンプします。公式タグとユーザー登録タグを横断して検索可能です。カテゴリジャンプのコンボボックスからは「0. 接続助詞・前置詞」「6. 性格(Personality)」を含む全公式42カテゴリおよびカテゴリ42ユーザー辞書へ瞬時に移動・最上部復帰できます。
 
 ---
 
 <a id = "ja_2-1"></a>
 ### 2-1. 「Cockpit」タブ（プロンプト構築の司令塔）
 
-![Cockpit_tab](images/Cockpit_tab_20260823.jpg)
+![Cockpit_tab](images/Cockpit_tab_20270101.jpg)
 
 プロンプトの編集、重み付け、並び替え、クリップボード転送を行うメイン画面です。
 
@@ -492,11 +493,12 @@ _オフラインマニュアルは [こちらからダウンロードして下�
   * **🔗 Get API Key (DeepL) ＆ ⚙️ API Key:** 無料キー（月50万文字無料）の取得ページを開く公式リンク（居住地言語へ自動リダイレクト）と、キー設定ダイアログ（Windowsレジストリ安全保存）を完備。
 * **重み付け機能 (0.5 ～ 1.5):** テキストを選択して **Apply Weight (tag:w)** を押すと `(tag:1.2)` の形式で重み付けされます。**Enable Weight** にチェックを入れておくと、マトリクスからタグを追加した際に自動で重み付けが適用されます（チェックボックスがオフの時はプルダウン操作が無効化されます）。
 * **Dynamic Prompts Wrap (`{A | B | C}`):** カンマ区切りの複数タグを選択してボタンを押すと、ワイルドカード記法 `{tag1 | tag2 | tag3}` へ一括変換（または解除）します。`ass up, face down` などのカンマを含むタグも分割されず正確に保護されます。
-* **Sort Prompts (41カテゴリ自動整列 ＆ スマート階層化):** 散らかったプロンプトを、ベースポジティブ、LoRAトリガー、および41カテゴリの並び順に沿って瞬時に整列・ソートします。
+* **Sort Prompts (42カテゴリ自動整列 ＆ スマート階層化):** 散らかったプロンプトを、ベースポジティブ、LoRAトリガー、および42カテゴリ（新設「6. 性格(Personality)」含む）の並び順に沿って瞬時に整列・ソートします。
   * **選択範囲のみのソート（Selection Sort）:** エディタ内でテキストを選択（ドラッグ等）した状態でソートボタンを押すと、**選択された範囲のタグのみがカテゴリ順に整列** され、前後のプロンプトを崩さずにインプレース置換されます。
   * **BREAK構文時のLoRAトリガー自動再配置:** `BREAK` を含む複数ブロックのプロンプトにおいて、BREAK以降や末尾に追加されたLoRAトリガーワードを自動検知し、**第1ブロックの品質ポジティブタグ（`masterpiece`等）の直後（優先スコア 0.5 の位置）** へ自動移動させます。`<lora:...>` タグ本体はプロンプト最末尾へスマート配置されます。
   * **複合重み括弧・Dynamic Promptsの完全保護:** `(tag1, tag2:1.3)` などの複合重み括弧や `{A | B}` 構文を一切破壊せず、内包されたタグに基づき最適なカテゴリ順位へ整列します。
 * **Done! (Clean & Copy to Clipboard):** 余分なカンマやスペースを自動クリーニングし、`mind break` 等の通常タグを誤変換せず独立した大文字 `BREAK` のみを綺麗に改行整形してクリップボードにコピーします。
+* **🚀 Send to WebUI / SeaArt (Positive + Negative) [`Ctrl+Shift+S`] ＆ 送信先切替:** ローカル専用ブリッジサーバー（`127.0.0.1:17865`）を介し、CockpitのポジティブとNegativeタブの現在のネガティブを、起動中の Stable Diffusion WebUI（AUTOMATIC1111 / Forge / reForge）または SeaArt.ai へワンクリックで直接転送します。Target プルダウンで `Auto (All)` / `SD WebUI` / `SeaArt` を切替可能。初回のみ同梱の `KENZEN_js/kenzen_bridge.user.js` を Tampermonkey / Violentmonkey（Chromium / Firefox 両対応 — 手順は [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt)）へ導入してください。WebUI の `txt2img`/`img2img` 専用ガード、SeaArt の多言語UI対応＆高級設定ネガティブ未展開時の中止ガード、ブラウザ側のフローティング `KENZEN` メニュー（`Pull Latest` / `DEBUG_MODE`）を完備しています。
 * **Clear と Delete All:**
   * 🗑 **Clear (履歴保持・黄色):** Undo（アンドゥ）履歴を残したままエディタをクリアします。
   * 💣 **Delete All (履歴ごと消去・赤色):** アンドゥ履歴を含め、完全に初期化します。
@@ -514,7 +516,7 @@ AIの描写クオリティを底上げするポジティブタグの管理画面
 * **手持ちストック ＆ 適用リストの2カラム構造:** 左側のストック一覧から、今回使いたいタグを選んで右側の適用リストへ転送します。
 * **生プロンプト一括インポート (Bulk Import):** 既存のカンマ区切り呪文を貼り付けるだけで、記号や重みを自動除去して一括登録できます。
 * **選択プレビュー & 順序入れ替え:** 適用リスト内で選択されたタグのみがプレビュー欄に表示され、▲/▼ボタンで出力順序を自在にソート可能。
-* **プリセット保存・起動時自動展開 ＆ 🔄 Call Default:** よく使うポジティブタグの組み合わせを名前付きプリセットとして保存でき、「**⭐ Set as Default**」で次回起動時の標準プリセットに指定して自動展開可能。新設された「**🔄 Call Default**」ボタンで、いつでもワンクリックでデフォルト設定を展開・復元できます。プリセットを選択すると、適用リストへの展開と同時に **すべてのタグが自動的に全選択** され、下部のプレビュー欄にもプロンプトが即座に出力されます。マウスで再選択することなく、そのまま「`Ctrl+Shift+P`」でCockpit先頭へ送信できます（ストック追加時の重複防止ガード付き）。
+* **プリセット保存（重み付き完全保持）・起動時自動展開 ＆ 🔄 Call Default:** よく使うポジティブタグの組み合わせを名前付きプリセットとして保存でき、`(masterpiece, best quality:1.2)` のようなカッコ・重み付き表現もそのまま保持されます。「**⭐ Set as Default**」で次回起動時の標準プリセット（初期値: **`REED XXX illustrious SDXL`**）に指定して自動展開可能。新設された「**🔄 Call Default**」ボタンで、いつでもワンクリックでデフォルト設定を展開・復元できます。プリセットを選択すると、適用リストへの展開と同時に **すべてのタグが自動的に全選択** され、下部のプレビュー欄にもプロンプトが即座に出力されます。マウスで再選択することなく、そのまま「`Ctrl+Shift+P`」でCockpit先頭へ送信できます（ストック追加時の重複防止ガード付き）。
 * **🚀 Send Applied Tags to Cockpit Beginning (`Ctrl+Shift+P`):** 適用タグを、Cockpitプロンプトの**最先頭**へスマートに挿入し（重複検知ガード付き）、入力欄のカーソルを**最後尾**へ自動移動します。
 
 ---
@@ -526,7 +528,7 @@ AIの描写クオリティを底上げするポジティブタグの管理画面
 
 破綻や不要な要素を排除するネガティブプロンプトの管理画面です。
 
-* **手持ちストック ＆ 適用リスト（起動時自動展開 ＆ 🔄 Call Default）:** ポジティブタブと同様の2カラム構成で快適に管理。「**⭐ Set as Default**」で起動時の自動展開に対応し、新設された「**🔄 Call Default**」ボタンでいつでもデフォルト設定を即座に復元できます。ネガティブプリセットを選択すると、適用リストが自動で全選択されてプレビュー欄に即時反映され、ワンクリックでクリップボードへコピーできます。ストック追加時の重複登録も自動でスキップされます。
+* **手持ちストック ＆ 適用リスト（重み付きプリセット対応・起動時自動展開 ＆ 🔄 Call Default）:** ポジティブタブと同様の2カラム構成で快適に管理。プレビュー欄で整形した `(worst quality, bad quality:1.2)` などのカッコ・重み付き表現を破壊せずプリセット保存できます（初期デフォルト: **`REED XXX illustrious SDXL`** 推奨29タグ構成）。「**⭐ Set as Default**」で起動時の自動展開に対応し、「**🔄 Call Default**」ボタンでいつでもデフォルト設定を即座に復元できます。ネガティブプリセットを選択すると、適用リストが自動で全選択されてプレビュー欄に即時反映され、ワンクリックでクリップボードへコピーしたり WebUI / SeaArt へ直接転送できます。ストック追加時の重複登録も自動でスキップされます。
 * **ネガティブ重み付け (1.0 ～ 1.5):** プレビュー欄内の特定タグを選択し、強調したい度合いに合わせて重み付けを適用。
 * **LoRAネガティブ受信機能:** LoRAタブから転送された固有の推奨ネガティブタグを直接プレビュー欄に合流させます。
 * **クリップボード直接コピー:** 適用ネガティブプロンプトを一発でクリップボードへコピー。
@@ -627,7 +629,7 @@ Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ
 ## 4. 免責事項・連絡先
 
 * **免責事項:** 生成結果はAIモデルおよび設定に依存します。本ツールの使用によるいかなる損害についても、作者は責任を負いかねます。
-* **検証モデル:** [REED XXX illustrious SDXL V15.0](https://civitai.red/models/1717562/reedxxxillustrioussdxl) 
+* **検証モデル:** [REED XXX illustrious SDXL V17.0](https://civitai.red/models/1717562/reedxxxillustrioussdxl) 
 * **作者:** 不二川巴人（ふじかわ ともひと / 「でぇすて」あるいは「不二川“でぇすて”巴人」 / 元商業エロゲーシナリオライター）
 * **連絡先・ブログ:** [dsblog.biz](https://dsblog.biz/)
 * **開発支援（投げ銭）:** [PayPal Donation](https://paypal.me/dst0508)
@@ -656,9 +658,9 @@ KENZEN SeaArt Helper のソースコードには MIT License が適用されま�
 
 警告やハッシュの不一致がある場合は、実行を保留し、入手元、対象ファイル、検出内容、署名情報を確認してください。警告が出たことだけを理由に、除外登録や保護機能の回避を推奨するものではありません。
 
-### ダウンロード後の検証（v5.3.0）
+### ダウンロード後の検証（v5.4.0）
 
-実行前に、[v5.3.0の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.3.0)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
+実行前に、[v5.4.0の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.0)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
 
 
 **さあ、進化した独立コックピットで、良きKENZENなるAIライフを！😊**

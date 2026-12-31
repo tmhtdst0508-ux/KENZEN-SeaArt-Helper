@@ -1,5 +1,5 @@
 """
-Config Manager for KENZEN SeaArt Helper v5.3.0
+Config Manager for KENZEN SeaArt Helper v5.4.0
 Handles loading, saving, and updating JSON configuration with v4.2.0 exact default data,
 BOM handling, selective export/import with Merge/Overwrite modes, and mobile memo parsing.
 """
@@ -13,7 +13,7 @@ from typing import Dict, Any, List, Optional, Tuple, Set
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "Settings": {
-        "AppName": "KENZEN SeaArt Helper v5.3.0",
+        "AppName": "KENZEN SeaArt Helper v5.4.0",
         "GachaCount": 0,
         "MaxGachaQuota": 15,
         "LastPTDate": "",
@@ -27,7 +27,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "DefaultLoRAPreset": "",
     },
     "PositivePresets": {
-        "REED_XXX_illustrious_SDXL": [
+        "REED XXX illustrious SDXL": [
             "masterpiece",
             "best quality",
             "amazing quality",
@@ -35,10 +35,15 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         ]
     },
     "NegativePresets": {
-        "REED_XXX_illustrious_SDXL": [
-            "lowres", "bad anatomy", "bad hands", "text", "error", "missing fingers",
-            "extra digit", "fewer digits", "cropped", "worst quality", "low quality",
-            "normal quality", "jpeg artifacts", "signature", "watermark", "username", "blurry"
+        "REED XXX illustrious SDXL": [
+            "lowres", "early", "sketch", "monochrome", "greyscale",
+            "worst quality", "bad_quality", "normal quality", "lowres",
+            "anatomical nonsense", "bad anatomy", "anatomical nonsense",
+            "watermark", "simple background", "transparent", "bad_feet",
+            "bad_hands", "logo", "text", "bad_anatomy", "signature",
+            "face backlighting", "(worst quality, bad quality:1.2)",
+            "jpeg artifacts", "censored", "extra digit", "ugly",
+            "deformed anatomy", "bad proportions"
         ]
     },
     "PositiveStock": [
@@ -376,6 +381,7 @@ class ConfigManager:
             normalized["LoRAPresets"] = {str(k): str(v) for k, v in lora_presets.items()}
 
         # 4. Positive Presets
+        from .prompt_engine import split_top_level_tags
         pos_pre_source = raw_data.get("PositivePresets") or raw_data.get("Positive_Presets") or {}
         if isinstance(pos_pre_source, dict):
             pos_presets = {}
@@ -383,7 +389,7 @@ class ConfigManager:
                 if isinstance(val, list):
                     pos_presets[str(name)] = [str(t).strip() for t in val if str(t).strip()]
                 elif isinstance(val, str):
-                    pos_presets[str(name)] = [t.strip() for t in val.split(",") if t.strip()]
+                    pos_presets[str(name)] = split_top_level_tags(val)
             if pos_presets:
                 normalized["PositivePresets"] = pos_presets
 
@@ -395,7 +401,7 @@ class ConfigManager:
                 if isinstance(val, list):
                     nega_presets[str(name)] = [str(t).strip() for t in val if str(t).strip()]
                 elif isinstance(val, str):
-                    nega_presets[str(name)] = [t.strip() for t in val.split(",") if t.strip()]
+                    nega_presets[str(name)] = split_top_level_tags(val)
             if nega_presets:
                 normalized["NegativePresets"] = nega_presets
 
@@ -404,14 +410,14 @@ class ConfigManager:
         if isinstance(pos_stock_source, list):
             normalized["PositiveStock"] = [str(t).strip() for t in pos_stock_source if str(t).strip()]
         elif isinstance(pos_stock_source, str) and pos_stock_source.strip():
-            normalized["PositiveStock"] = [t.strip() for t in pos_stock_source.split(",") if t.strip()]
+            normalized["PositiveStock"] = split_top_level_tags(pos_stock_source)
 
         # 7. Negative Stock
         nega_stock_source = raw_data.get("NegativeStock") or raw_data.get("Negative_Default")
         if isinstance(nega_stock_source, list):
             normalized["NegativeStock"] = [str(t).strip() for t in nega_stock_source if str(t).strip()]
         elif isinstance(nega_stock_source, str) and nega_stock_source.strip():
-            normalized["NegativeStock"] = [t.strip() for t in nega_stock_source.split(",") if t.strip()]
+            normalized["NegativeStock"] = split_top_level_tags(nega_stock_source)
 
         # 8. Mobile Memos (Issue 11: Format dictionary or string items properly)
         memo_source = raw_data.get("MobileMemos") or raw_data.get("Mobile_Memos") or raw_data.get("Mobile_Memo_Stock") or []

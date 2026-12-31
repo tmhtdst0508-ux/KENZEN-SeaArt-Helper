@@ -13,7 +13,8 @@ from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QIcon, QMouseEvent
 from ..core.db_manager import DBManager
 from .style import (
-    COLOR_ACTION, COLOR_TAG_EN_BG, COLOR_TAG_EN_HOVER, COLOR_TAG_JP_BG
+    COLOR_ACTION, COLOR_TAG_EN_BG, COLOR_TAG_EN_HOVER, COLOR_TAG_JP_BG,
+    safe_copy_to_clipboard
 )
 from .widgets import PlainTextOnlyTextEdit
 
@@ -24,36 +25,43 @@ def get_category_header_color(order: int) -> str:
         return "#C1F0C8" # 0. 接続助詞・前置詞
     elif 1 <= order <= 2:
         return "#BAE6FD" # 1. 画風 ～ 2. アングル
-    elif 3 <= order <= 7:
-        return "#FEF08A" # 3. キャラ数 ～ 7. 体型
-    elif 8 <= order <= 13:
-        return "#A7F3D0" # 8. 髪の毛 ～ 13. 瞳の色
-    elif 14 <= order <= 20:
-        return "#BBF7D0" # 14. 表情 ～ 20. ボンデージ行為
-    elif 21 <= order <= 30:
-        return "#FECDD3" # 21. 職業 ～ 30. アクセサリー
-    elif 31 <= order <= 34:
-        return "#6EE7B7" # 31. 手段・道具 ～ 34. 体液
-    elif 35 <= order <= 36:
-        return "#E9D5FF" # 35. 場所 ～ 36. 時間帯・周囲の状況
-    elif order == 37:
-        return "#FFEDD5" # 37. その他アイテム
-    elif order == 41:
-        return "#FEF08A" # 41. ★ ユーザー登録タグ (User Dictionary / Gold Accent)
+    elif 3 <= order <= 8:
+        return "#FEF08A" # 3. キャラ数 ～ 6. 性格 ～ 8. 体型
+    elif 9 <= order <= 14:
+        return "#A7F3D0" # 9. 髪の毛 ～ 14. 瞳の色
+    elif 15 <= order <= 21:
+        return "#BBF7D0" # 15. 表情 ～ 21. ボンデージ行為
+    elif 22 <= order <= 31:
+        return "#FECDD3" # 22. 職業 ～ 31. アクセサリー
+    elif 32 <= order <= 35:
+        return "#6EE7B7" # 32. 場所 ～ 35. 身体の部位
+    elif 36 <= order <= 37:
+        return "#E9D5FF" # 36. 行為の状態 ～ 37. 体液
+    elif order == 38:
+        return "#FFEDD5" # 38. その他アイテム
+    elif order == 42:
+        return "#FEF08A" # 42. ★ ユーザー登録タグ (User Dictionary / Gold Accent)
     else:
-        return "#CBD5E1" # 38. 光源 ～ 40. 修正/特殊
+        return "#CBD5E1" # 39. 光源 ～ 41. 修正/特殊
 
 
 class MatrixTagButton(QPushButton):
-    """Custom button handling Left-Click (Comma) and Right-Click (Space)."""
-    clicked_custom = Signal(str, bool) # (tag_text, is_comma)
+    """Custom button handling Left-Click (Comma), Right-Click (Space), and Ctrl+Left / Middle-Click (Copy 1 Tag)."""
+    clicked_custom = Signal(str, bool)   # (tag_text, is_comma)
+    copy_single_requested = Signal(str)  # (tag_text)
 
     def __init__(self, tag_text: str, parent=None):
         super().__init__(tag_text, parent)
         self.tag_text = tag_text
 
     def mousePressEvent(self, event: QMouseEvent):
-        if event.button() == Qt.LeftButton:
+        if event.button() == Qt.MiddleButton or (
+            event.button() == Qt.LeftButton and bool(event.modifiers() & Qt.ControlModifier)
+        ):
+            self.copy_single_requested.emit(self.tag_text)
+            event.accept()
+            return
+        elif event.button() == Qt.LeftButton:
             self.clicked_custom.emit(self.tag_text, True)
         elif event.button() == Qt.RightButton:
             self.clicked_custom.emit(self.tag_text, False)
@@ -62,6 +70,7 @@ class MatrixTagButton(QPushButton):
 
 class MatrixWindow(QWidget):
     tag_selected = Signal(str, bool)           # (tag_text, is_comma)
+    tag_copied = Signal(str)                   # (tag_text) copied directly to clipboard
     sample_prompt_selected = Signal(str, str)  # (prompt_text, target_tab) e.g. target_tab="cockpit" or "positive"
 
     def __init__(self, db_manager: DBManager, parent=None):
@@ -163,9 +172,14 @@ class MatrixWindow(QWidget):
         self.cmb_categories.setMinimumWidth(240)
         self.cmb_categories.currentIndexChanged.connect(self.on_category_jump)
 
-        # Compact Hint badge
-        lbl_hint = QLabel("💡 <b>Left:</b> (, ) | <b>Right:</b> ( )")
-        lbl_hint.setStyleSheet("color: #1E3A8A; font-size: 11px; background-color: #EFF6FF; border: 1px solid #BFDBFE; padding: 3px 6px; border-radius: 3px;")
+        # Compact Hint badge (also doubles as brief 1-tag copy feedback toast)
+        self._default_hint_html = "💡 <b>Left:</b> (, ) | <b>Right:</b> ( ) | <b>Ctrl+Click / Mid:</b> Copy 1 Tag"
+        self._default_hint_style = "color: #1E3A8A; font-size: 11px; background-color: #EFF6FF; border: 1px solid #BFDBFE; padding: 3px 6px; border-radius: 3px;"
+        self.lbl_hint = QLabel(self._default_hint_html)
+        self.lbl_hint.setStyleSheet(self._default_hint_style)
+        self._hint_reset_timer = QTimer(self)
+        self._hint_reset_timer.setSingleShot(True)
+        self._hint_reset_timer.timeout.connect(self._reset_hint_label)
 
         top_bar.addWidget(lbl_search)
         top_bar.addWidget(self.txt_search, 1)
@@ -173,7 +187,7 @@ class MatrixWindow(QWidget):
         top_bar.addWidget(btn_clear_search)
         top_bar.addWidget(lbl_jump)
         top_bar.addWidget(self.cmb_categories)
-        top_bar.addWidget(lbl_hint)
+        top_bar.addWidget(self.lbl_hint)
 
         layout.addLayout(top_bar)
 
@@ -391,7 +405,7 @@ class MatrixWindow(QWidget):
             self.sample_prompt_selected.emit(text, "cockpit")
 
     def populate_matrix(self):
-        """Populates all 41 categories and their tags with custom color headers."""
+        """Populates all 42 categories and their tags with custom color headers."""
         categories = self.db.get_categories()
         
         self.cmb_categories.blockSignals(True)
@@ -524,12 +538,12 @@ class MatrixWindow(QWidget):
                 btn_en = MatrixTagButton(en_text)
 
                 if note_text:
-                    tooltip_str = f"💡 [解説 / Note]\n{note_text}\n\n🖱️ Left-Click: Add with Comma (, )\n🖱️ Right-Click: Add with Space ( )\n[{en_text}]"
+                    tooltip_str = f"💡 [解説 / Note]\n{note_text}\n\n🖱️ Left-Click: Add with Comma (, )\n🖱️ Right-Click: Add with Space ( )\n📋 Ctrl+Click / Middle-Click: Copy 1 Tag Only\n[{en_text}]"
                     btn_en.setToolTip(tooltip_str)
                     tag_box.setToolTip(tooltip_str)
                     lbl_ja.setToolTip(tooltip_str)
                 else:
-                    btn_en.setToolTip(f"🖱️ Left-Click: Add with Comma (, )\n🖱️ Right-Click: Add with Space ( )\n[{en_text}]")
+                    btn_en.setToolTip(f"🖱️ Left-Click: Add with Comma (, )\n🖱️ Right-Click: Add with Space ( )\n📋 Ctrl+Click / Middle-Click: Copy 1 Tag Only\n[{en_text}]")
 
                 btn_en.setStyleSheet(f"""
                     QPushButton {{
@@ -549,6 +563,9 @@ class MatrixWindow(QWidget):
                 btn_en.clicked_custom.connect(
                     lambda tag_text, is_comma, tb=tag_box, b=btn_en: self.on_tag_button_clicked(tag_text, is_comma, tb, b)
                 )
+                btn_en.copy_single_requested.connect(
+                    lambda tag_text, tb=tag_box, b=btn_en: self.on_tag_copy_single(tag_text, tb, b)
+                )
                 t_layout.addWidget(btn_en)
 
                 grid.addWidget(tag_box, row, col)
@@ -563,6 +580,26 @@ class MatrixWindow(QWidget):
 
     def on_tag_button_clicked(self, tag_text: str, is_comma: bool, tag_box: QFrame = None, btn_en: MatrixTagButton = None):
         self.tag_selected.emit(tag_text, is_comma)
+
+    def _reset_hint_label(self):
+        if hasattr(self, "lbl_hint") and self.lbl_hint is not None:
+            self.lbl_hint.setText(self._default_hint_html)
+            self.lbl_hint.setStyleSheet(self._default_hint_style)
+
+    def on_tag_copy_single(self, tag_text: str, tag_box: QFrame = None, btn_en: MatrixTagButton = None):
+        """Copies a single tag directly to clipboard without modifying Cockpit (ideal for Inpaint)."""
+        clean_tag = str(tag_text or "").strip()
+        if not clean_tag:
+            return
+        safe_copy_to_clipboard(clean_tag, self)
+        self.tag_copied.emit(clean_tag)
+        if hasattr(self, "lbl_hint") and self.lbl_hint is not None:
+            short = clean_tag if len(clean_tag) <= 36 else clean_tag[:33] + "..."
+            self.lbl_hint.setText(f"📋 <b>Copied 1 tag:</b> {short}")
+            self.lbl_hint.setStyleSheet(
+                "color: #065F46; font-size: 11px; background-color: #D1FAE5; border: 1px solid #6EE7B7; padding: 3px 6px; border-radius: 3px;"
+            )
+            self._hint_reset_timer.start(2500)
         if tag_box and btn_en:
             self.flash_tag_widget(tag_box, btn_en)
 

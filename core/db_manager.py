@@ -15,7 +15,7 @@ from .path_utils import get_resource_path
 
 USER_CATEGORY_ID = 9999
 USER_CATEGORY_NAME = "★ ユーザー登録タグ (User Dictionary)"
-USER_CATEGORY_ORDER = 41
+USER_CATEGORY_ORDER = 42
 
 
 class DBManager:

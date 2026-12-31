@@ -1,0 +1,178 @@
+================================================================================
+KENZEN SeaArt Helper v5.4.0 - Direct Prompt Bridge (KENZEN_js)
+使用方法ガイド / How to Use Guide (日本語 & English)
+================================================================================
+
+--------------------------------------------------------------------------------
+[日本語 / JAPANESE]
+--------------------------------------------------------------------------------
+
+■ 概要
+「kenzen_bridge.user.js」を導入すると、KENZEN SeaArt Helper のコックピットから
+ボタン1クリック（またはショートカット Ctrl+Shift+S）で、構築した
+【ポジティブプロンプト＋ネガティブプロンプト】を、裏で開いている
+Stable Diffusion WebUI（AUTOMATIC1111 / Forge / reForge / SD.Next 等）や
+SeaArt（seaart.ai / seaart.me）の入力欄へ直接流し込むことができます。
+
+※ 通信はあなたのPC内部（127.0.0.1:17865）のみで完結し、外部サーバーへ
+   プロンプトが送信されることは一切ありません。
+
+--------------------------------------------------------------------------------
+■ 手順 1：ブラウザにユーザースクリプト管理拡張機能をインストールする
+お使いのブラウザに合わせて、以下の【公式ストアURL】から拡張機能を
+インストールしてください（Tampermonkey 推奨 / Violentmonkey でも動作します）。
+
+【Chromium系ブラウザ（Google Chrome / Microsoft Edge / Brave / Vivaldi / Opera）】
+  ・Tampermonkey（推奨）:
+    https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo
+  ・Violentmonkey（オープンソース代替）:
+    https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag
+
+  ★ Chrome / Edge（Manifest V3）をお使いの方への重要設定：
+     Tampermonkey をインストール後、ブラウザのアドレスバーに
+     `chrome://extensions`（Edgeは `edge://extensions`）を開き、
+     Tampermonkey の「詳細」から「ユーザースクリプトを許可する」
+     （または右上の「デベロッパーモード」）を有効にしてください。
+
+【Mozilla Firefox】
+  ・Tampermonkey（推奨）:
+    https://addons.mozilla.org/firefox/addon/tampermonkey/
+  ・Violentmonkey（オープンソース代替）:
+    https://addons.mozilla.org/firefox/addon/violentmonkey/
+
+--------------------------------------------------------------------------------
+■ 手順 2：「kenzen_bridge.user.js」を登録する
+1. ブラウザ右上の Tampermonkey（または Violentmonkey）アイコンをクリックし、
+   「ダッシュボード」を開きます。
+2. 「＋（新規スクリプトを作成）」をクリックします。
+3. エディタ内の初期テキストをすべて削除し、このフォルダ内にある
+   `kenzen_bridge.user.js` の中身をすべてコピー＆ペーストします。
+4. `Ctrl + S`（または「ファイル → 保存」）で保存し、スクリプトが
+   「有効（ON）」になっていることを確認します。
+
+--------------------------------------------------------------------------------
+■ 手順 3：使い方（ワンクリック直接転送）
+1. KENZEN SeaArt Helper v5.4.0 を起動します。
+   （起動と同時にローカル連携サーバー `127.0.0.1:17865` が自動待機します）
+2. ブラウザで Stable Diffusion WebUI または SeaArt の画像生成画面を開きます。
+   ※ 初回のみ、Tampermonkey から「127.0.0.1 へのアクセス許可」を求める画面が
+     出た場合は「常に許可（Always allow）」を選択してください。
+3. 画面右下に「🟢 KENZEN」バッジが表示されれば接続完了です。
+4. KENZEN SeaArt Helper のコックピットでプロンプトを組み、
+   「🚀 SD WebUI / SeaArt へ直接転送（ポジ＋ネガ）」ボタン
+   （または `Ctrl + Shift + S`）をクリックします。
+5. 開いている WebUI（txt2img / img2img の表示中タブ）または SeaArt の
+   ポジティブ／ネガティブ欄へ自動的にプロンプトが流し込まれます！
+
+--------------------------------------------------------------------------------
+■ 補足・トラブルシューティング
+・WebUI のポート番号を 7860〜7863 以外（例: 7870）にしている場合：
+  Tampermonkey のスクリプト編集画面で、`// @match http://127.0.0.1:7870/*`
+  の1行を追記して保存してください。
+・SD WebUI と SeaArt を同時に開いている場合：
+  コックピットの転送ボタン横の「送信先」ドロップダウンで
+  「自動（両方）／SD WebUI のみ／SeaArt のみ」を切り替えられます。
+・SD WebUI で Extras などのタブを開いている場合：
+  誤って裏の txt2img タブを上書きしないよう、txt2img / img2img 以外のタブでは
+  警告のみ表示して転送を中止します。txt2img または img2img へ切り替えてから
+  転送してください。
+・SeaArt でネガティブプロンプトが流し込まれない場合：
+  SeaArt ではネガティブプロンプト欄が「高級設定（Advanced Settings）」内に
+  折りたたまれているため、事前に「高級設定」を開いてネガティブ入力欄を表示した
+  状態で転送してください（ネガティブプロンプトが設定された状態で閉じている場合は、
+  誤転送防止のため警告のみ表示して転送を中止します）。
+・SeaArt のUI変更などで自動検出できない場合：
+  画面右下の「🟢 KENZEN」バッジをクリックするとメニューが開きます。
+  「🎯 ポジ欄を指定」「🎯 ネガ欄を指定」をクリックしてから、該当の入力欄を
+  クリックして紐付けることで確実に流し込めます。
+・手動で最新プロンプトを取り込みたい場合：
+  右下の「🟢 KENZEN」→「📥 最新を受信」をクリックしてください。
+・ブラウザを最小化している場合：
+  意図しないバックグラウンドタブへの上書きを防ぐため、タブが表示状態の
+  ときに自動流し込みされます（アプリの裏にウィンドウが開いている状態なら
+  そのまま転送されます）。
+
+
+================================================================================
+--------------------------------------------------------------------------------
+[ENGLISH]
+--------------------------------------------------------------------------------
+
+■ Overview
+By installing "kenzen_bridge.user.js", you can send both your Cockpit Positive
+prompt and Negative Tab prompt from KENZEN SeaArt Helper directly into an open
+Stable Diffusion WebUI (AUTOMATIC1111 / Forge / reForge / SD.Next) or SeaArt
+(seaart.ai / seaart.me) tab with a single click (or `Ctrl+Shift+S`).
+
+* All communication stays strictly inside your local PC (`127.0.0.1:17865`).
+  No prompts are ever transmitted to any external server.
+
+--------------------------------------------------------------------------------
+■ Step 1: Install a Userscript Manager Extension in Your Browser
+Install one of the extensions below from the official store for your browser
+(Tampermonkey is recommended; Violentmonkey is also fully supported).
+
+[Chromium-based Browsers (Google Chrome / Microsoft Edge / Brave / Vivaldi / Opera)]
+  - Tampermonkey (Recommended):
+    https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo
+  - Violentmonkey (Open-Source Alternative):
+    https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag
+
+  * IMPORTANT for Chrome / Edge (Manifest V3):
+    After installing Tampermonkey, open `chrome://extensions` (or `edge://extensions`),
+    click "Details" on Tampermonkey, and enable "Allow User Scripts"
+    (or enable "Developer mode" in the top-right corner).
+
+[Mozilla Firefox]
+  - Tampermonkey (Recommended):
+    https://addons.mozilla.org/firefox/addon/tampermonkey/
+  - Violentmonkey (Open-Source Alternative):
+    https://addons.mozilla.org/firefox/addon/violentmonkey/
+
+--------------------------------------------------------------------------------
+■ Step 2: Install "kenzen_bridge.user.js"
+1. Click the Tampermonkey (or Violentmonkey) toolbar icon and open "Dashboard".
+2. Click the "+" ("Create a new script") tab.
+3. Delete the default template code, then copy and paste the entire contents of
+   `kenzen_bridge.user.js` from this folder.
+4. Press `Ctrl + S` (or File -> Save) and make sure the script is Enabled (ON).
+
+--------------------------------------------------------------------------------
+■ Step 3: How to Use (1-Click Direct Transfer)
+1. Launch KENZEN SeaArt Helper v5.4.0.
+   (The local loopback bridge `127.0.0.1:17865` starts automatically.)
+2. Open Stable Diffusion WebUI or SeaArt in your browser.
+   * On first run, if Tampermonkey prompts to allow cross-origin access to
+     `127.0.0.1`, click "Always allow".
+3. Verify that the "🟢 KENZEN" status badge appears in the bottom-right corner.
+4. Build your prompt in KENZEN SeaArt Helper, then click
+   "🚀 Send to WebUI / SeaArt (Positive + Negative)" (or press `Ctrl+Shift+S`).
+5. Both Positive and Negative prompts are injected directly into the active
+   WebUI tab (txt2img / img2img) or SeaArt prompt fields!
+
+--------------------------------------------------------------------------------
+■ Tips & Troubleshooting
+- Using a custom WebUI port other than 7860-7863 (e.g. 7870):
+  Edit the script in Tampermonkey and add `// @match http://127.0.0.1:7870/*`,
+  then save.
+- When both SD WebUI and SeaArt are open simultaneously:
+  Use the "Target" dropdown next to the transfer button in Cockpit to choose
+  "Auto (All)", "SD WebUI", or "SeaArt".
+- When another tab (e.g. Extras / Settings) is open in SD WebUI:
+  To prevent accidentally overwriting hidden prompts in txt2img, transfer is
+  safely aborted with a warning unless txt2img or img2img is actively visible.
+- If Negative prompt is not injected on SeaArt:
+  SeaArt hides the Negative Prompt box inside "Advanced Settings". Please open
+  "Advanced Settings" so the Negative Prompt box is visible before transferring
+  (when a Negative prompt is present and the box is collapsed, transfer is
+  safely aborted with a warning so nothing is injected into the wrong box).
+- If SeaArt updates its UI and auto-detection misses a field:
+  Click the "🟢 KENZEN" badge in the bottom-right corner, choose
+  "🎯 Bind Positive" or "🎯 Bind Negative", and click the desired input box.
+- Manual pull at any time:
+  Click "🟢 KENZEN" -> "📥 Pull Latest".
+- Minimized browser windows:
+  To prevent accidentally overwriting background tabs, auto-injection triggers
+  for visible tabs (a browser window open behind KENZEN SeaArt Helper works
+  automatically without needing focus).
+================================================================================

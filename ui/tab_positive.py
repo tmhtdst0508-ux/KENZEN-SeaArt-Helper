@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from ..core.config_manager import ConfigManager
-from ..core.prompt_engine import sanitize_sd_prompt
+from ..core.prompt_engine import sanitize_sd_prompt, split_top_level_tags
 from .style import COLOR_ACTION, COLOR_SUCCESS, COLOR_DANGER
 from .widgets import PlainTextOnlyTextEdit
 
@@ -344,7 +344,7 @@ class TabPositive(QWidget):
         if not text:
             return
         cleaned = sanitize_sd_prompt(text)
-        tokens = [t.strip() for t in cleaned.split(",") if t.strip()]
+        tokens = split_top_level_tags(cleaned)
         if not tokens:
             return
 
@@ -465,10 +465,18 @@ class TabPositive(QWidget):
             self.txt_preview.setPlainText(", ".join(tags))
 
     def on_save_preset(self):
-        selected = self.list_applied.selectedItems()
-        if not selected:
-            selected = [self.list_applied.item(i) for i in range(self.list_applied.count())]
-        tags = [item.text().strip() for item in selected if item.text().strip()]
+        # Prefer preview text so manually edited/weighted expressions like (masterpiece, best quality:1.2) are preserved intact
+        preview_raw = sanitize_sd_prompt(self.txt_preview.toPlainText().strip())
+        tags = []
+        if preview_raw:
+            for line in preview_raw.splitlines():
+                tags.extend(split_top_level_tags(line))
+            tags = [t.strip() for t in tags if t.strip()]
+        else:
+            selected = self.list_applied.selectedItems()
+            if not selected:
+                selected = [self.list_applied.item(i) for i in range(self.list_applied.count())]
+            tags = [item.text().strip() for item in selected if item.text().strip()]
 
         if not tags:
             QMessageBox.warning(
@@ -504,8 +512,7 @@ class TabPositive(QWidget):
         presets[preset_name] = tags
         self.config.data["PositivePresets"] = presets
         self.config.save()
-        self.refresh_presets()
-        self.cmb_presets.setCurrentText(preset_name)
+        self.refresh_presets(select_preset_name=preset_name)
         QMessageBox.information(
             self,
             "完了 / Success",

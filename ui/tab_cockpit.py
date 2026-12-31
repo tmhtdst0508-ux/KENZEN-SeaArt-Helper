@@ -1,5 +1,5 @@
 """
-Cockpit Tab for KENZEN SeaArt Helper v5.3.0
+Cockpit Tab for KENZEN SeaArt Helper v5.4.0
 Main cockpit for prompt editing, DeepL real-time translation assistant,
 weighting, Dynamic Prompts wrapping ({A | B | C}),
 category sorting with Base Positive & LoRA triggers, two clear buttons (Soft & Hard),
@@ -99,6 +99,7 @@ class DeepLKeyDialog(QDialog):
 class TabCockpit(QWidget):
     open_matrix_requested = Signal()
     send_to_fav_requested = Signal(str, str) # prompt, description
+    send_to_browser_requested = Signal(str, str)  # (formatted positive prompt, target: auto|sd-webui|seaart)
     user_tag_added = Signal(dict)            # Emitted when a new tag is registered to user dictionary
 
     def __init__(self, prompt_engine: PromptEngine, config_manager: ConfigManager, db_manager: Optional[DBManager] = None, parent=None):
@@ -120,7 +121,7 @@ class TabCockpit(QWidget):
         top_bar.setContentsMargins(2, 0, 2, 0)
         top_bar.setSpacing(12)
 
-        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.3.0</span>")
+        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.4.0</span>")
         lbl_title.setStyleSheet("padding: 2px;")
 
         btn_matrix = QPushButton("📖 Show Dictionary Matrix (辞書マトリクス表示)")
@@ -248,8 +249,8 @@ class TabCockpit(QWidget):
         btn_wrap.setToolTip("Converts selected comma-separated tags 'a, b, c' into '{a | b | c}' (or unwraps back)")
         btn_wrap.clicked.connect(self.on_wrap_dynamic_prompts)
 
-        btn_sort = QPushButton("🔄 Sort Prompts (41 Categories)")
-        btn_sort.setToolTip("Sorts tags strictly following Base Positive, LoRA triggers, and 41 Categories")
+        btn_sort = QPushButton("🔄 Sort Prompts (42 Categories)")
+        btn_sort.setToolTip("Sorts tags strictly following Base Positive, LoRA triggers, and 42 Categories")
         btn_sort.setProperty("btnType", "action")
         btn_sort.clicked.connect(self.on_sort_prompt)
 
@@ -297,6 +298,37 @@ class TabCockpit(QWidget):
         action_bar.addWidget(self.btn_clear_soft)
         action_bar.addWidget(self.btn_clear_hard)
         layout.addLayout(action_bar)
+
+        # 5. Browser Direct Transfer Bar (SD WebUI / SeaArt via KENZEN_js)
+        bridge_bar = QHBoxLayout()
+        lbl_target = QLabel("Target:")
+        lbl_target.setStyleSheet("font-weight: bold;")
+        self.cmb_bridge_target = QComboBox()
+        self.cmb_bridge_target.addItem("Auto (All)", "auto")
+        self.cmb_bridge_target.addItem("SD WebUI", "sd-webui")
+        self.cmb_bridge_target.addItem("SeaArt", "seaart")
+        self.cmb_bridge_target.setFixedWidth(120)
+        self.cmb_bridge_target.setToolTip("Select direct transfer destination (Auto sends to any visible SD WebUI / SeaArt tab)")
+        saved_target = str(self.config.get_setting("BridgeTarget", "auto") or "auto").lower()
+        t_idx = self.cmb_bridge_target.findData(saved_target)
+        if t_idx >= 0:
+            self.cmb_bridge_target.setCurrentIndex(t_idx)
+        self.cmb_bridge_target.currentIndexChanged.connect(
+            lambda: self.config.set_setting("BridgeTarget", self.cmb_bridge_target.currentData() or "auto")
+        )
+
+        self.btn_send_browser = QPushButton("🚀 Send to WebUI / SeaArt (Positive + Negative) [Ctrl+Shift+S]")
+        self.btn_send_browser.setToolTip(
+            "Sends Cockpit Positive + Negative Tab prompt directly to open SD WebUI or SeaArt tab\n"
+            "開いているSD WebUI / SeaArtへポジティブ＋ネガティブを一発直接転送します（KENZEN_js連携）"
+        )
+        self.btn_send_browser.setProperty("btnType", "action")
+        self.btn_send_browser.setFixedHeight(36)
+        self.btn_send_browser.clicked.connect(self.on_send_to_browser)
+        bridge_bar.addWidget(lbl_target)
+        bridge_bar.addWidget(self.cmb_bridge_target)
+        bridge_bar.addWidget(self.btn_send_browser, 1)
+        layout.addLayout(bridge_bar)
 
     def append_tag(self, tag_text: str, is_comma: bool = True):
         """Called when a tag is clicked from Matrix View or other tabs."""
@@ -579,6 +611,17 @@ class TabCockpit(QWidget):
             "完了 / Success",
             "プロンプトを整形し、クリップボードにコピーしました！\nPrompt formatted and copied to clipboard!"
         )
+
+    def on_send_to_browser(self):
+        """Formats Cockpit prompt (if non-empty) and requests direct transfer to SD WebUI / SeaArt."""
+        current = self.txt_main.toPlainText()
+        cleaned = ""
+        if current.strip():
+            self.engine.push_history(current)
+            cleaned = self.engine.clean_prompt(current)
+            self.txt_main.setPlainText(cleaned)
+        target = self.cmb_bridge_target.currentData() if hasattr(self, "cmb_bridge_target") else "auto"
+        self.send_to_browser_requested.emit(cleaned, target or "auto")
 
     def on_undo(self):
         """Issue 4: Shows warning dialog when no undo history is available."""

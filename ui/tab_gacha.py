@@ -1,5 +1,5 @@
 """
-Gacha! Tab for KENZEN SeaArt Helper v5.3.0
+Gacha! Tab for KENZEN SeaArt Helper v5.4.0
 AI-powered prompt generator using Google Gemini API (gemini-3.8-flash with
 gemini-3.5-flash-lite fallback on 429/503),
 reset-by-default Surprise Me (SFW, NSFW, Hardcore), countdown quota tracking (n / max runs),

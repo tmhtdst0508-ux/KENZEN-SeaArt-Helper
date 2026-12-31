@@ -4,6 +4,7 @@ Dual listbox layout (Stock on Left, Applied on Right), Presets, Weighting (1.0-1
 Preview Box on selection, and Direct Clipboard Copy.
 """
 
+import re
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QListWidget, QListWidgetItem, QComboBox, QGroupBox, QMessageBox, QInputDialog,
@@ -11,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, Signal
 from ..core.config_manager import ConfigManager
-from ..core.prompt_engine import PromptEngine, sanitize_sd_prompt
+from ..core.prompt_engine import PromptEngine, sanitize_sd_prompt, split_top_level_tags
 from .style import COLOR_ACTION, COLOR_SUCCESS, COLOR_DANGER, safe_copy_to_clipboard
 from .widgets import PlainTextOnlyTextEdit
 
@@ -267,21 +268,6 @@ class TabNegative(QWidget):
         self.list_applied.selectAll()
         self.update_preview_from_selection()
 
-    def append_to_preview(self, text: str):
-        """Appends external negative text (e.g. from LoRA) to Negative Preview box."""
-        if not text or not text.strip():
-            return
-        current = self.txt_preview.toPlainText().strip()
-        if current:
-            # Check duplicate
-            existing_tokens = set([t.strip() for t in current.split(",") if t.strip()])
-            new_tokens = [t.strip() for t in text.strip().split(",") if t.strip() and t.strip() not in existing_tokens]
-            if new_tokens:
-                combined = f"{current}, {', '.join(new_tokens)}"
-                self.txt_preview.setPlainText(combined)
-        else:
-            self.txt_preview.setPlainText(text.strip())
-
     def load_stock(self):
         stock = self.config.get_negative_stock()
         self.list_stock.clear()
@@ -327,7 +313,7 @@ class TabNegative(QWidget):
         if not text:
             return
         cleaned = sanitize_sd_prompt(text)
-        tokens = [t.strip() for t in cleaned.split(",") if t.strip()]
+        tokens = split_top_level_tags(cleaned)
         if not tokens:
             return
 
@@ -448,10 +434,18 @@ class TabNegative(QWidget):
             self.txt_preview.setPlainText(", ".join(tags))
 
     def on_save_preset(self):
-        selected = self.list_applied.selectedItems()
-        if not selected:
-            selected = [self.list_applied.item(i) for i in range(self.list_applied.count())]
-        tags = [item.text().strip() for item in selected if item.text().strip()]
+        # Prefer preview text so formatted/weighted expressions like (worst quality, bad quality:1.2) are preserved intact
+        preview_raw = sanitize_sd_prompt(self.txt_preview.toPlainText().strip())
+        tags = []
+        if preview_raw:
+            for line in preview_raw.splitlines():
+                tags.extend(split_top_level_tags(line))
+            tags = [t.strip() for t in tags if t.strip()]
+        else:
+            selected = self.list_applied.selectedItems()
+            if not selected:
+                selected = [self.list_applied.item(i) for i in range(self.list_applied.count())]
+            tags = [item.text().strip() for item in selected if item.text().strip()]
 
         if not tags:
             QMessageBox.warning(
@@ -487,8 +481,7 @@ class TabNegative(QWidget):
         presets[preset_name] = tags
         self.config.data["NegativePresets"] = presets
         self.config.save()
-        self.refresh_presets()
-        self.cmb_presets.setCurrentText(preset_name)
+        self.refresh_presets(select_preset_name=preset_name)
         QMessageBox.information(
             self,
             "完了 / Success",
@@ -520,8 +513,8 @@ class TabNegative(QWidget):
 
     def on_apply_negative_weight(self):
         cursor = self.txt_preview.textCursor()
-        selected = cursor.selectedText().strip()
-        if not selected:
+        raw_selected = cursor.selectedText()
+        if not raw_selected.strip():
             raw = self.txt_preview.toPlainText().strip()
             if raw:
                 try:
@@ -533,15 +526,18 @@ class TabNegative(QWidget):
         else:
             try:
                 w_val = float(self.cmb_weight.currentText())
-                weighted = self.engine.format_weight(selected, w_val)
-                cursor.insertText(weighted)
+                m_edge = re.match(r"^([\s,]*)(.*?)([\s,]*)$", raw_selected, re.DOTALL)
+                leading, core, trailing = m_edge.groups() if m_edge else ("", raw_selected.strip(), "")
+                if core:
+                    weighted = self.engine.format_weight(core, w_val)
+                    cursor.insertText(f"{leading}{weighted}{trailing}")
             except ValueError:
                 pass
 
     def append_to_preview(self, incoming_text: str):
         """
         Appends incoming negative text (e.g. from LoRA) to current negative preview with deduplication,
-        strictly sanitizing buggy characters.
+        strictly sanitizing buggy characters while preserving parenthesized weighted tags.
         """
         cleaned_incoming = sanitize_sd_prompt(incoming_text)
         if not cleaned_incoming:
@@ -552,31 +548,37 @@ class TabNegative(QWidget):
             self.txt_preview.setPlainText(cleaned_incoming)
             return
 
-        current_tokens = [t.strip() for t in current_preview.split(",") if t.strip()]
-        incoming_tokens = [t.strip() for t in cleaned_incoming.split(",") if t.strip()]
+        current_tokens = split_top_level_tags(current_preview)
+        incoming_tokens = split_top_level_tags(cleaned_incoming)
 
-        existing_set = set(current_tokens)
+        existing_set = {t.lower() for t in current_tokens}
         for tok in incoming_tokens:
-            if tok not in existing_set:
+            if tok.lower() not in existing_set:
                 current_tokens.append(tok)
-                existing_set.add(tok)
+                existing_set.add(tok.lower())
 
         self.txt_preview.setPlainText(", ".join(current_tokens))
 
-    def on_copy_clipboard(self):
-        """Issue 1: Copy without echoing long prompt text with safe clipboard handler."""
+    def get_current_negative_prompt(self) -> str:
+        """Returns sanitized negative prompt from preview box, falling back to applied list."""
         nega_text = self.txt_preview.toPlainText().strip()
         if not nega_text:
-            nega_text = ", ".join([self.list_applied.item(i).text() for i in range(self.list_applied.count())])
-        if not nega_text:
+            nega_text = ", ".join(
+                [self.list_applied.item(i).text().strip() for i in range(self.list_applied.count()) if self.list_applied.item(i).text().strip()]
+            )
+        return sanitize_sd_prompt(nega_text) if nega_text else ""
+
+    def on_copy_clipboard(self):
+        """Issue 1: Copy without echoing long prompt text with safe clipboard handler."""
+        cleaned_nega = self.get_current_negative_prompt()
+        if not cleaned_nega:
             QMessageBox.warning(
                 self,
                 "注意 / Warning",
                 "コピーするネガティブタグがありません。\nNo negative tags to copy."
             )
             return
-        
-        cleaned_nega = sanitize_sd_prompt(nega_text)
+
         safe_copy_to_clipboard(cleaned_nega, self)
         QMessageBox.information(
             self,

@@ -1,5 +1,5 @@
 """
-Main Window for KENZEN SeaArt Helper v5.3.0
+Main Window for KENZEN SeaArt Helper v5.4.0
 Coordinates all 8 tabs (including Gacha!), cross-tab signals, cooldown locks,
 prompt transfer dialogs (Overwrite/Append/Cancel), and NUKE full reset.
 """
@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QTabWidget, QStatusBar, QWidget, QVBoxLayout,
     QApplication, QMessageBox
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QIcon, QScreen, QTextCursor
 
 from ..core.db_manager import DBManager
@@ -18,6 +18,7 @@ from ..core.config_manager import ConfigManager
 from ..core.prompt_engine import PromptEngine
 from ..core.gemini_api import GeminiAPI
 from ..core.path_utils import get_resource_path
+from ..core.bridge_server import PromptBridgeServer, DEFAULT_BRIDGE_PORT
 
 from .style import MAIN_STYLESHEET
 from .matrix_window import MatrixWindow
@@ -32,7 +33,9 @@ from .tab_io import TabIO
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, config_manager: Optional[ConfigManager] = None, db_manager: Optional[DBManager] = None, parent=None):
+    bridge_ack_received = Signal(int, str, bool, bool, bool, bool, str)
+
+    def __init__(self, config_manager: Optional[ConfigManager] = None, db_manager: Optional[DBManager] = None, parent=None, bridge_port: Optional[int] = None):
         super().__init__(parent)
         
         # 1. Initialize Core Engines & Enforce Database Health
@@ -43,14 +46,26 @@ class MainWindow(QMainWindow):
         self.prompt_engine = PromptEngine(self.db)
         self.gemini_api = GeminiAPI(self.config.get_setting("GeminiAPIKey", ""), self.db)
 
+        # Local Browser Bridge Server (127.0.0.1) for SD WebUI / SeaArt direct prompt transfer
+        resolved_port = bridge_port if bridge_port is not None else int(self.config.get_setting("BridgePort", DEFAULT_BRIDGE_PORT) or DEFAULT_BRIDGE_PORT)
+        self.bridge_server = PromptBridgeServer(
+            port=resolved_port,
+            app_version="5.4.0",
+            on_ack=lambda seq, site, pos_ok, neg_ok, neg_miss, aborted, reason: self.bridge_ack_received.emit(seq, site, pos_ok, neg_ok, neg_miss, aborted, reason),
+        )
+        self.bridge_server.start()
+        self._ack_sites_by_seq = {}
+        self.bridge_ack_received.connect(self.on_bridge_ack_received)
+
         # 2. Main Cockpit Setup
-        self.setWindowTitle("KENZEN SeaArt Helper v5.3.0")
+        self.setWindowTitle("KENZEN SeaArt Helper v5.4.0")
         self.resize(920, 680)
         self.setStyleSheet(MAIN_STYLESHEET)
 
         # 3. Matrix Dictionary View Window
         self.matrix_window = MatrixWindow(self.db)
         self.matrix_window.tag_selected.connect(self.on_matrix_tag_selected)
+        self.matrix_window.tag_copied.connect(self.on_matrix_tag_copied)
         self.matrix_window.sample_prompt_selected.connect(self.on_sample_prompt_selected)
 
         # 4. Set Application & Window Icons
@@ -126,7 +141,14 @@ class MainWindow(QMainWindow):
         # Cross-Tab Signals
         self.tab_cockpit.open_matrix_requested.connect(self.focus_or_toggle_matrix_window)
         self.tab_cockpit.send_to_fav_requested.connect(self.on_send_to_fav)
+        self.tab_cockpit.send_to_browser_requested.connect(self.on_send_to_browser)
         self.tab_cockpit.user_tag_added.connect(self.matrix_window.on_user_tag_added)
+
+        # Keep live Cockpit + Negative snapshot synced for browser manual "Pull Latest"
+        self.tab_cockpit.txt_main.textChanged.connect(self._sync_bridge_live_snapshot)
+        self.tab_negative.txt_preview.textChanged.connect(self._sync_bridge_live_snapshot)
+        self.tab_negative.list_applied.itemSelectionChanged.connect(self._sync_bridge_live_snapshot)
+        self._sync_bridge_live_snapshot()
 
         self.tab_positive.send_to_cockpit_beginning.connect(self.on_positive_to_cockpit_beginning)
 
@@ -150,7 +172,7 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         total_tags = sum(len(tags) for tags in self.db._tags_by_category_cache.values())
         total_cats = len(self.db.get_categories())
-        self.status_bar.showMessage(f"KENZEN SeaArt Helper v5.3.0 - Ready ({total_cats} Categories / {total_tags:,} Tags Loaded)")
+        self.status_bar.showMessage(f"KENZEN SeaArt Helper v5.4.0 - Ready ({total_cats} Categories / {total_tags:,} Tags Loaded)")
 
         # Global Shortcuts (Window-level context so they work across all tabs and focused inputs):
         # Ctrl+Shift+P for inserting Positive Prompt from any tab
@@ -163,6 +185,11 @@ class MainWindow(QMainWindow):
         self.shortcut_lora = QShortcut(QKeySequence("Ctrl+Shift+L"), self)
         self.shortcut_lora.setContext(Qt.WindowShortcut)
         self.shortcut_lora.activated.connect(self.on_shortcut_insert_lora)
+
+        # Ctrl+Shift+S for sending Positive + Negative directly to SD WebUI / SeaArt
+        self.shortcut_send_browser = QShortcut(QKeySequence("Ctrl+Shift+S"), self)
+        self.shortcut_send_browser.setContext(Qt.WindowShortcut)
+        self.shortcut_send_browser.activated.connect(self.tab_cockpit.on_send_to_browser)
 
     def _clamp_to_visible_screen(self, widget: QWidget):
         """Edge-case Guard 6: Clamps widget inside available virtual desktop geometry to avoid lost off-screen windows."""
@@ -283,6 +310,9 @@ class MainWindow(QMainWindow):
         mode_str = "comma (, )" if is_comma else "space ( )"
         self.status_bar.showMessage(f"Tag added ({mode_str}): {tag_text}", 3000)
 
+    def on_matrix_tag_copied(self, tag_text: str):
+        self.status_bar.showMessage(f"📋 Copied 1 tag to clipboard: {tag_text}", 3000)
+
     def on_sample_prompt_selected(self, prompt_text: str, target: str = "cockpit"):
         """Transfers sample prompt to Cockpit with overwrite/append/cancel dialog."""
         self.tab_widget.setCurrentIndex(0) # Cockpit tab
@@ -359,6 +389,141 @@ class MainWindow(QMainWindow):
         self.tab_widget.setCurrentIndex(4)
         self.status_bar.showMessage("Prompt transferred to Favorites tab", 3000)
 
+    def _sync_bridge_live_snapshot(self):
+        """Syncs current Cockpit Positive + Negative Tab text to bridge_server for manual GET /pull."""
+        if not hasattr(self, "bridge_server") or self.bridge_server is None:
+            return
+        try:
+            raw_pos = self.tab_cockpit.txt_main.toPlainText()
+            clean_pos = self.prompt_engine.clean_prompt(raw_pos) if raw_pos.strip() else ""
+            clean_neg = self.tab_negative.get_current_negative_prompt()
+            self.bridge_server.update_live_snapshot(clean_pos, clean_neg)
+        except Exception:
+            pass
+
+    def on_send_to_browser(self, positive_text: str, target: str = "auto"):
+        """Publishes Cockpit Positive + Negative Tab prompt to local bridge for SD WebUI / SeaArt."""
+        negative_text = self.tab_negative.get_current_negative_prompt()
+        if not positive_text.strip() and not negative_text.strip():
+            QMessageBox.warning(
+                self,
+                "注意 / Warning",
+                "送信するプロンプト（ポジティブ／ネガティブ）が空です。\n"
+                "Both Positive and Negative prompts are empty."
+            )
+            return
+
+        if not self.bridge_server.is_running():
+            if not self.bridge_server.start():
+                QMessageBox.warning(
+                    self,
+                    "ローカル連携エラー / Bridge Error",
+                    f"ローカル連携サーバー（127.0.0.1:{self.bridge_server.port}）を起動できませんでした。\n"
+                    f"別のウィンドウが既に起動していないか確認してください。\n\n"
+                    f"Failed to start local bridge on 127.0.0.1:{self.bridge_server.port}: {self.bridge_server.last_error}"
+                )
+                return
+
+        target_key = target if target in ("auto", "sd-webui", "seaart") else "auto"
+        seq = self.bridge_server.publish(positive=positive_text, negative=negative_text, target=target_key)
+        self._ack_sites_by_seq = {seq: []}
+
+        if not self.bridge_server.has_active_client(max_age_seconds=5.0, visible_only=True, target=target_key):
+            target_label = {"auto": "SD WebUI / SeaArt", "sd-webui": "SD WebUI", "seaart": "SeaArt"}[target_key]
+            self.status_bar.showMessage(
+                f"⚠️ No {target_label} tab connected (KENZEN_js) / 連携中の {target_label} タブが検出されませんでした",
+                7000,
+            )
+            QMessageBox.warning(
+                self,
+                "ブラウザ未接続 / No Connected Browser Tab",
+                f"{target_label} の生成画面（KENZEN_js 有効）が検出されませんでした。\n\n"
+                "以下を確認してください：\n"
+                f"1. ブラウザで {target_label} の生成画面を表示状態にしているか\n"
+                "2. KENZEN_js（kenzen_bridge.user.js）が有効で、画面右下に「🟢 KENZEN」が表示されているか\n\n"
+                f"No visible {target_label} tab with KENZEN_js was detected.\n"
+                "Please open the generation page and confirm the '🟢 KENZEN' badge is visible."
+            )
+            return
+
+        neg_note = "Positive + Negative" if negative_text else "Positive only"
+        target_label = {"auto": "Auto", "sd-webui": "SD WebUI", "seaart": "SeaArt"}[target_key]
+        self.status_bar.showMessage(
+            f"🚀 Sent to Browser Bridge #{seq} ({target_label} | {neg_note} | 127.0.0.1:{self.bridge_server.port})...",
+            4000,
+        )
+        QTimer.singleShot(2500, lambda s=seq: self._check_bridge_ack_timeout(s))
+
+    def _check_bridge_ack_timeout(self, seq: int):
+        if not self.bridge_server.is_ack_received(seq):
+            self.status_bar.showMessage(
+                "⚠️ No response from browser tab (check if SD WebUI / SeaArt tab is visible) / ブラウザから応答がありません（生成タブが表示状態か確認してください）",
+                7000,
+            )
+
+    def on_bridge_ack_received(self, seq: int, site: str, pos_applied: bool, neg_applied: bool, neg_missing: bool, aborted: bool, reason: str):
+        if aborted and neg_missing:
+            self.status_bar.showMessage(
+                f"⚠️ {site}: Transfer aborted (#{seq}) — Open Advanced Settings (Negative box) first / ネガティブ欄が閉じているため転送中止（高級設定を開いて再実行してください）",
+                8000,
+            )
+            QMessageBox.warning(
+                self,
+                f"{site}: ネガティブ欄が閉じています / Negative Prompt Closed",
+                "SeaArt の「高級設定」内にあるネガティブプロンプト欄が閉じているため、\n"
+                "誤転送防止のため転送を中止しました。\n\n"
+                "「高級設定（Advanced Settings）」を開いてネガティブ欄を表示してから、\n"
+                "もう一度転送ボタンを押してください。\n\n"
+                "Transfer was aborted because SeaArt's Negative Prompt box is collapsed.\n"
+                "Please open 'Advanced Settings' so the Negative box is visible, then retry."
+            )
+        elif aborted and reason == "not_create_page":
+            self.status_bar.showMessage(
+                f"⚠️ {site}: Transfer aborted (#{seq}) — Open the image creation page first / 画像生成画面ではないため転送中止",
+                8000,
+            )
+            QMessageBox.warning(
+                self,
+                f"{site}: 画像生成画面が開いていません / Not on Creation Page",
+                "現在開いている SeaArt のページは画像生成画面ではないため、誤投入防止のため転送を中止しました。\n\n"
+                "画像生成画面（/create/image 等）を開いてから再実行してください。\n\n"
+                "Transfer was aborted because the active SeaArt tab is not an image creation page."
+            )
+        elif aborted:
+            self.status_bar.showMessage(
+                f"⚠️ {site}: Transfer aborted (#{seq}) — Switch to txt2img or img2img tab first / txt2img・img2img 以外のタブのため転送中止",
+                8000,
+            )
+            QMessageBox.warning(
+                self,
+                f"{site}: 生成タブが開いていません / Generation Tab Inactive",
+                "SD WebUI で txt2img / img2img 以外のタブ（Extras 等）が開いているため、\n"
+                "裏のタブを誤上書きしないよう転送を中止しました。\n\n"
+                "txt2img または img2img タブに切り替えてから、もう一度転送ボタンを押してください。\n\n"
+                "Transfer was aborted because neither txt2img nor img2img is active in SD WebUI.\n"
+                "Please switch to txt2img or img2img, then retry."
+            )
+        elif neg_missing:
+            self.status_bar.showMessage(
+                f"⚠️ {site}: Positive only #{seq} (Negative box not found) / ポジティブのみ反映（ネガティブ欄が見つかりませんでした）",
+                8000,
+            )
+        elif not pos_applied and bool(self.bridge_server.get_latest().get("positive", "").strip()):
+            self.status_bar.showMessage(
+                f"⚠️ {site}: Negative only #{seq} (Positive box not updated) / ネガティブのみ反映（ポジティブ欄に書き込めませんでした）",
+                8000,
+            )
+        else:
+            sites = self._ack_sites_by_seq.setdefault(seq, [])
+            if site not in sites:
+                sites.append(site)
+            sites_str = " + ".join(sites)
+            detail = "Positive + Negative" if (pos_applied and neg_applied) else ("Positive" if pos_applied else "Negative")
+            self.status_bar.showMessage(
+                f"✅ Directly transferred to {sites_str} ({detail}, #{seq}) / {sites_str} へ直接流し込み完了！",
+                5000,
+            )
+
     def on_gacha_cooldown(self, is_locked: bool):
         self.tab_widget.tabBar().setEnabled(not is_locked)
         if is_locked:
@@ -377,6 +542,14 @@ class MainWindow(QMainWindow):
         self.tab_mobile.load_memos()
         self.tab_gacha.txt_api_key.setText(self.config.get_setting("GeminiAPIKey", ""))
         self.tab_gacha.update_quota_label()
+        if hasattr(self.tab_cockpit, "cmb_bridge_target"):
+            saved_t = str(self.config.get_setting("BridgeTarget", "auto") or "auto").lower()
+            idx_t = self.tab_cockpit.cmb_bridge_target.findData(saved_t)
+            if idx_t >= 0:
+                self.tab_cockpit.cmb_bridge_target.blockSignals(True)
+                self.tab_cockpit.cmb_bridge_target.setCurrentIndex(idx_t)
+                self.tab_cockpit.cmb_bridge_target.blockSignals(False)
+        self._sync_bridge_live_snapshot()
         self.status_bar.showMessage("All configurations reloaded / 全設定を再読込しました", 3000)
 
     def on_nuke_reset_all_ui(self):
@@ -420,5 +593,7 @@ class MainWindow(QMainWindow):
                     event.ignore()
                     return
 
+        if hasattr(self, "bridge_server") and self.bridge_server is not None:
+            self.bridge_server.stop()
         self.matrix_window.close()
         event.accept()
