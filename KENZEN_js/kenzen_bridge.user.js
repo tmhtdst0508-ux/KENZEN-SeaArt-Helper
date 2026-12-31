@@ -2,7 +2,7 @@
 // @name         KENZEN SeaArt Helper - Direct Prompt Bridge
 // @name:ja      KENZEN SeaArt Helper - プロンプト直接転送ブリッジ
 // @namespace    https://dsblog.biz/
-// @version      5.4.0
+// @version      5.4.1
 // @description  Receives Positive & Negative prompts directly from KENZEN SeaArt Helper (127.0.0.1:17865) and injects them into Stable Diffusion WebUI (A1111/Forge/reForge/SD.Next) or SeaArt.
 // @description:ja KENZEN SeaArt Helper（127.0.0.1:17865）からポジティブ＆ネガティブプロンプトを受信し、Stable Diffusion WebUI（A1111/Forge等）およびSeaArtの入力欄へ一発で直接流し込みます。
 // @author       Tomohito Fujikawa

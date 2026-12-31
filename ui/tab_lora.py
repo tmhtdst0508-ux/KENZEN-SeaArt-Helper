@@ -361,7 +361,7 @@ class TabLoRA(QWidget):
         if use_hash and h_val:
             identifier = h_val
         else:
-            identifier = alias if alias else model_name
+            identifier = model_name if model_name else alias
 
         if not identifier:
             QMessageBox.warning(
@@ -431,7 +431,7 @@ class TabLoRA(QWidget):
 
     def on_save_lora(self):
         alias = self.txt_alias.text().strip()
-        model_name = sanitize_sd_prompt(self.txt_model_name.text().strip()) or alias
+        model_name = self.txt_model_name.text().strip() or alias
         if not alias:
             QMessageBox.warning(
                 self,

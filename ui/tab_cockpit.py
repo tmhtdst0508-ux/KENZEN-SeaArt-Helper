@@ -1,5 +1,5 @@
 """
-Cockpit Tab for KENZEN SeaArt Helper v5.4.0
+Cockpit Tab for KENZEN SeaArt Helper v5.4.1
 Main cockpit for prompt editing, DeepL real-time translation assistant,
 weighting, Dynamic Prompts wrapping ({A | B | C}),
 category sorting with Base Positive & LoRA triggers, two clear buttons (Soft & Hard),
@@ -121,7 +121,7 @@ class TabCockpit(QWidget):
         top_bar.setContentsMargins(2, 0, 2, 0)
         top_bar.setSpacing(12)
 
-        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.4.0</span>")
+        lbl_title = QLabel("🎨 <b style='color: #1E293B; font-size: 13px; font-family: Segoe UI, sans-serif;'>KENZEN SeaArt Helper</b> <span style='color: #475569; font-size: 11px; background-color: #E2E8F0; padding: 2px 6px; border-radius: 4px; font-weight: 600;'>v5.4.1</span>")
         lbl_title.setStyleSheet("padding: 2px;")
 
         btn_matrix = QPushButton("📖 Show Dictionary Matrix (辞書マトリクス表示)")

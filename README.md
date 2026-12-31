@@ -12,15 +12,15 @@
 💬 開発理念なんかを、[ディスカッションスレッド](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/discussions)に書いています。お手柔らかに！
 
 ---
-### v5.4.0 ファイル検証 / File verification
+### v5.4.1 ファイル検証 / File verification
 
 実行前に、ZIPと展開後のEXEをそれぞれ照合してください。  
 Before running, verify the ZIP and extracted EXE separately.
 
 | 対象 / Target | 公開値 / Published value |
 |---|---|
-| `KENZEN_SeaArt_Helper_v5.4.0.zip` — GitHub digest | `ff59dde73257c93fe6a4db3bd532a62f4b43f2138a1fcab747c16c7031c820ad` |
-| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.4.0.exe`）— SHA-256 | `73551856b890a5201930751621c0b8523bea465c93cf41277d4877b04372d4f2` |
+| `KENZEN_SeaArt_Helper_v5.4.1.zip` — GitHub digest | `8f28c83cc3cc3a60500f13ac636768dd2963b5d843ce5b36fcd113e2f81bd994` |
+| EXE（公開時の記載名 / published filename: `KENZEN_SeaArt_Helper_v5.4.1.exe`）— SHA-256 | `2e2f1a3790f9aa92181d7a80a1612184102511e873fa798c1bb4035271f44a27` |
 
 1. **ZIP**：ダウンロードしたZIPのSHA-256を、上記digestの`sha256:`以降と比較してください。  
    **ZIP:** Compare the downloaded ZIP’s SHA-256 with the digest above, excluding `sha256:`.
@@ -28,7 +28,7 @@ Before running, verify the ZIP and extracted EXE separately.
 2. **EXE**：ZIPを展開し、対象EXEのSHA-256を上記EXE値と比較してください。ZIPとEXEのハッシュは別の値です。  
    **EXE:** Extract the ZIP and compare the executable’s SHA-256 with the EXE value above. ZIP and EXE hashes are separate values.
 
-3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash]()で解析日時と検出内容を確認してください。  
+3. **VirusTotal**：[公開EXEハッシュに対応するレポート / Report for the published EXE hash](https://www.virustotal.com/gui/file/2e2f1a3790f9aa92181d7a80a1612184102511e873fa798c1bb4035271f44a27)で解析日時と検出内容を確認してください。  
    Check the report’s analysis date and detections.
 
 4. **署名 / Signature**：Windows PowerShellで以下を実行し、署名状態と署名者証明書を確認してください。パスは実際のファイルに置き換えてください。  
@@ -56,9 +56,9 @@ I am Tomohito Fujikawa (aka "D.S.T." or "Deeste"). I am a writer who has spent a
 That is exactly why I forged this tool for my comrades (read: you degenerates). **KENZEN SeaArt Helper** is the ultimate standalone cockpit for AI mages wielding SeaArt and Stable Diffusion.
 
 **How to Download & Launch**
-1. Download `KENZEN_SeaArt_Helper_v5.4.0.zip` from the GitHub Releases.
+1. Download `KENZEN_SeaArt_Helper_v5.4.1.zip` from the GitHub Releases.
 2. Extract the ZIP file to any local folder on your PC (e.g. `C:\Tools\KENZEN_SeaArt_Helper`). *(Notice: Do NOT run directly from Cloud sync folders like OneDrive or Dropbox!)*
-3. Double-click `KENZEN_SeaArt_Helper_v5.4.0.exe` to launch immediately. No installation or Excel setup required!
+3. Double-click `KENZEN_SeaArt_Helper_v5.4.1.exe` to launch immediately. No installation or Excel setup required!
 
 <a id="created-with-kenzen-seaart-helper"></a>
 ## 🔞 Created with KENZEN SeaArt Helper
@@ -124,18 +124,20 @@ The story-driven adult AI CG collections created using KENZEN SeaArt Helper.
 
  ---
 <a id = "whatsnew"></a>
-## 🚀 Release v5.4.0: Direct Browser Transfer, 1-Tag Copy, Weighted Presets & Personality Category! 🚀📋🏷️
+## 🚀 Release v5.4.1: Critical LoRA Name Fix, Independent Positive Stock I/O & All v5.4.0 Upgrades! 🛠️🚀📋
 
+* 🛠️ **[v5.4.1 Hotfix] Critical LoRA "Wrap with Name" System Name Priority & Filename Symbol Protection:** Fixed a critical bug where `Wrap with Name` inserted the display `Alias` instead of the actual `System Name` (`model_name`), causing Stable Diffusion to fail to load LoRAs with custom aliases. Also protected `model_name` and `<lora:...>` tags from prompt sanitization so LoRA filenames containing symbols (`+`, `#`, `&`, `!`, etc.) are preserved intact.
+* 📦 **[v5.4.1 Enhancement] Independent `Positive Stock` Export / Import & Order-Preserving Merge:** Added an independent **`Positive Stock`** checkbox to the IO / Settings tab (now 8 symmetric items in a 2×4 grid) and improved stock merging to preserve tag order without shuffling.
 * 🚀 **Direct Browser Prompt Transfer (SD WebUI & SeaArt):** Added a loopback-only local bridge server (`127.0.0.1:17865`), a Target selector (`Auto (All)` / `SD WebUI` / `SeaArt`), and a one-click **`🚀 Send to WebUI / SeaArt (Positive + Negative)` (`Ctrl+Shift+S`)** button in the Cockpit tab. Paired with the bundled cross-browser userscript (`KENZEN_js/kenzen_bridge.user.js` for Chromium & Firefox via Tampermonkey / Violentmonkey — see [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt)), prompts flow straight into active SD WebUI (`txt2img`/`img2img`) or SeaArt windows with built-in safety guards and a live **Pull Latest** menu.
 * 📋 **Tag Matrix 1-Tag Single Clipboard Copy (`Ctrl+Click` / `Middle-Click`):** **Ctrl+Left-Click** or **Middle-Click** any tag in the Tag Matrix (official DB or User Dictionary) to copy that single tag directly to the Windows clipboard without altering the Cockpit prompt — ideal for fast Inpaint tweaks.
 * ⚖️ **Weighted Positive & Negative Presets + Updated REED Default:** Preserves parenthesized and weighted expressions like `(worst quality, bad quality:1.2)` intact when saving presets, adding stock tags, appending LoRA negatives, or sorting Cockpit base positives. Renamed the default Positive & Negative preset to **`REED XXX illustrious SDXL`** and updated its default Negative preset to the exact 29-item recommended list.
 * ✨ **New Category `6. 性格(Personality)` (42 Official Categories + User Dictionary):** Extracted 6 character personality tags (`calm`, `serious`, `confident`, `dignified`, `innocent`, `seductive`) from `Expressions` into a dedicated `性格(Personality)` category placed right after `Relationship` for optimal Stable Diffusion comprehension, updating Cockpit **Sort Prompts (42 Categories)** and **Gacha!** AI prompt ordering.
-* 🏷️ **Database Expansion & Tag Spacing Fix (+32 New Tags, 1,775 Total):** Added 32 new tags across categories, moved `pussy juice drip` into `Body fluids`, and standardized `1 girl, solo` → `1girl, solo` and `2 girls` → `2girls` across both `tags.db` and all 15 sample prompts. See [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) for the complete changelog.
+* 🏷️ **Database Expansion & Tag Spacing Fix (+32 New Tags, 1,775 Total):** Added 32 new tags across categories, moved `pussy juice drip` into `Body fluids`, and standardized `1 girl, solo` → `1girl, solo` and `2 girls` → `2girls` across both `tags.db` and all 15 sample prompts. See [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) for the complete changelog (unchanged in v5.4.1).
 ---
 
-# ■ KENZEN SeaArt Helper Manual (v5.4.0)
+# ■ KENZEN SeaArt Helper Manual (v5.4.1)
 
-_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.4.0.pdf)_
+_Prefer offline reading? [Download the PDF Manual here!](docs/KENZEN_SeaArt_Helper_Manual_v5.4.1.pdf)_
 
 **TL;DR:** This is a standalone desktop application specialized in building, weighting, and managing NSFW generation prompts for SeaArt & Stable Diffusion. Includes SQLite-backed 42-category matrix, Direct Browser Transfer (SD WebUI & SeaArt), LoRA managers, and AI Gacha alchemy powered by Google Gemini API.
 
@@ -200,7 +202,7 @@ The central command center for assembling, tweaking, and finalizing your generat
 <a id = "en_2-2"></a>
 ### 2-2. "Positive" Tab
 
-![Positive_tab](images/Positive_tab_20260907.jpg)
+![Positive_tab](images/Positive_tab_20270101.jpg)
 
 Manage and deploy your standard positive quality boosters.
 
@@ -215,7 +217,7 @@ Manage and deploy your standard positive quality boosters.
 <a id = "en_2-3"></a>
 ### 2-3. "Negative" Tab
 
-![Negative_tab](images/Negative_tab_20260907.jpg)
+![Negative_tab](images/Negative_tab_20270101.jpg)
 
 Manage your essential negative blacklist prompts.
 
@@ -229,7 +231,7 @@ Manage your essential negative blacklist prompts.
 <a id = "en_2-4"></a>
 ### 2-4. "LoRA" Tab (The LoRA Forge & Vault)
 
-![LoRA_tab](images/LoRA_tab_20260907.jpg)
+![LoRA_tab](images/LoRA_tab_20270101.jpg)
 
 Complete visual architecture for LoRA integration and trigger word management.
 
@@ -250,7 +252,7 @@ Complete visual architecture for LoRA integration and trigger word management.
 <a id = "en_2-5"></a>
 ### 2-5. "Favorites" Tab (The Fetish Vault)
 
-![Favorites_tab](images/Favorites_tab_20260823.jpg)
+![Favorites_tab](images/Favorites_Tab_20270101.jpg)
 
 Save, search, curate, and export your masterpiece prompts.
 
@@ -265,7 +267,7 @@ Save, search, curate, and export your masterpiece prompts.
 <a id = "en_2-6"></a>
 ### 2-6. "Gacha!" Tab (AI Auto-Pilot Prompt Alchemy)
 
-![Gacha_tab](images/Gacha_tab_20260823.jpg)
+![Gacha_tab](images/Gacha_tab_20270101.jpg)
 
 AI-powered brainstorming utilizing the Google Gemini API (`gemini-3.8-flash` primary, with automatic fallback to `gemini-3.5-flash-lite` on HTTP 429 rate limits or 503 server congestion).
 
@@ -280,7 +282,7 @@ AI-powered brainstorming utilizing the Google Gemini API (`gemini-3.8-flash` pri
 <a id = "en_2-7"></a>
 ### 2-7. "Mobile Memo" Tab
 
-![MobileMemo_tab](images/MobileMemo_tab_20260823.jpg)
+![MobileMemo_tab](images/MobileMemo_tab_20270101.jpg)
 
 Synchronize ideas and notes captured via the Mobile HTML web app.
 
@@ -296,11 +298,11 @@ Synchronize ideas and notes captured via the Mobile HTML web app.
 <a id = "en_2-8"></a>
 ### 2-8. "IO / Settings" Tab
 
-![IO_tab](images/io_tab_20260823.jpg)
+![IO_tab](images/io_tab_20270101.jpg)
 
 Complete backup, restore, and maintenance center.
 
-* **7-Item Granular Export & Import:** Checkbox control over Positive Presets, Positive/Negative Stock, Negative Presets, LoRA Base Data, LoRA Presets, Favorites, and Mobile Memos.
+* **8-Item Granular Export & Import:** Checkbox control over Positive Stock, Positive Presets, Negative Stock, Negative Presets, LoRA Base Data, LoRA Presets, Favorites, and Mobile Memos (with order-preserving stock merging).
 * **Merge vs Overwrite Modes:** Choose whether to non-destructively merge imported JSON assets or cleanly overwrite existing settings.
 * **⚠️ NUKE! (Factory Reset):** Complete reset restoring all configurations, presets, and UI fields back to factory defaults.
 
@@ -309,7 +311,7 @@ Complete backup, restore, and maintenance center.
 <a id = "en_3"></a>
 ## 3. Mobile HTML & Bookmarklet
 
-![Mobile_html](images/mobile_20260823.jpg)
+![Mobile_html](images/mobile_html_20270101.jpg)
 
 * **`KENZEN_Mobile.html`:** Located in the `KENZEN_Mobile` folder. Open on any mobile browser to view exported Favorites and capture on-the-go memos without requiring desktop hardware.
 * **`KENZEN_GetURL_BM.txt` (Bookmarklet):** Mobile browser bookmarklet to extract and copy LoRA hashes directly while browsing SeaArt on your phone.
@@ -347,9 +349,9 @@ Refer to the VirusTotal reports and SHA-256 values provided for each release. Vi
 
 If a warning appears or a hash does not match, postpone execution and check the download source, affected file, detection details, and signature information. A warning alone is not a reason to add an antivirus exclusion or bypass protection.
 
-### Verify your download (v5.4.0)
+### Verify your download (v5.4.1)
 
-Before running, follow the [v5.4.0 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.0): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
+Before running, follow the [v5.4.1 verification information](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.1): check (1) the ZIP’s SHA-256, (2) the extracted EXE’s SHA-256, (3) the VirusTotal report for that EXE hash, and (4) the signature status and signer in Windows. The ZIP digest covers the archive; it is neither the EXE hash nor a signature. Correspondence between the archived EXE and the published EXE hash, and signature validity, remain unverified. Matching hashes or no detections do not guarantee safety. Postpone execution if hashes differ or warnings appear.
 
 ---
 
@@ -363,9 +365,9 @@ Before running, follow the [v5.4.0 verification information](https://github.com/
 だからこそ、同志たち（と書いて「お前等」と読む）のためにこのツールを錬成しました。**KENZEN SeaArt Helper**は、SeaArtとStable Diffusionを駆使するAI術師のための究極のスタンドアロン・コックピットです。
 
 **ダウンロードと起動方法**
-1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.4.0.zip` をダウンロードします。
+1. GitHubのReleasesページから `KENZEN_SeaArt_Helper_v5.4.1.zip` をダウンロードします。
 2. PC上の任意のローカルフォルダ（例：`C:\Tools\KENZEN_SeaArt_Helper`）にZIPを解凍します。（※OneDriveやDropbox等のクラウド同期フォルダ直下には置かないでください）
-3. フォルダ内の `KENZEN_SeaArt_Helper_v5.4.0.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
+3. フォルダ内の `KENZEN_SeaArt_Helper_v5.4.1.exe` をダブルクリックするだけで即座に起動します。Excelのインストールやマクロの許可設定は一切不要です！
 
 <a id="created-with-kenzen-jp"></a>
 ## 🔞 KENZEN SeaArt Helperによる制作例
@@ -430,18 +432,20 @@ KENZEN SeaArt Helperを使用して制作した、物語連動型AI成人向けC
 - [6. トラブルシューティング ＆ FAQ](#ja_6)
 
 <a id = "whatsnew_jp"></a>
-## 🚀 【v5.4.0 リリース！】: WebUI/SeaArt直接転送、1タグ単体コピー、重み付きプリセット対応 ＆ 「性格」カテゴリ新設！🚀📋🏷️
+## 🚀 【v5.4.1 リリース！】: LoRA名前ラップ不具合修正、ポジティブストック独立I/O ＆ v5.4.0全機能収録！🛠️🚀📋
 
+* 🛠️ **【v5.4.1 重要修正】LoRA「Wrap with Name」システム名優先修正 ＆ 記号保護:** `Wrap with Name` 実行時にシステム名（実ファイル名）ではなくエイリアス名が出力され Stable Diffusion がLoRAを認識できない不具合を修正しました。あわせて、記号（`+`, `#`, `&`, `!` 等）を含むLoRAファイル名が保存時や整形処理で削られないようシステム名および `<lora:...>` タグ内部を完全保護しました。
+* 📦 **【v5.4.1 機能改善】「Positive Stock」独立チェックボックス追加 ＆ 順序保持マージ:** IO / Settings タブのエクスポート／インポート対象に **`Positive Stock`** の独立チェックボックスを追加（全8項目・2列×4行の対称配置）し、ストックのマージ時に並び順が崩れないよう順序保持マージへ改善しました。
 * 🚀 **SD WebUI / SeaArt プロンプト直接転送機能（`KENZEN_js` 同梱）:** ローカル専用ブリッジサーバー（`127.0.0.1:17865`）と、Cockpitタブの送信先切替（`Auto (All)` / `SD WebUI` / `SeaArt`）および **`🚀 Send to WebUI / SeaArt (Positive + Negative)`（`Ctrl+Shift+S`）** ボタンを新設。Chromium / Firefox 両対応のユーザースクリプト（`KENZEN_js/kenzen_bridge.user.js`、Tampermonkey / Violentmonkey 対応 — 導入手順は [`KENZEN_js/How_to_use_KENZEN_js.txt`](KENZEN_js/How_to_use_KENZEN_js.txt) を参照）により、ポジティブ＋ネガティブをワンクリックで直接流し込めます。
 * 📋 **マトリクス「1タグ単体クリップボードコピー」（`Ctrl+左クリック` / `中クリック`）:** 辞書マトリクス上の任意のタグ（公式DB・ユーザー登録タグ両方）を **Ctrl+左クリック** または **中クリック** するだけで、Cockpitのプロンプトを一切変更せずその1タグのみを直接クリップボードへコピー可能になりました。Inpaintでの部分修正などに最適です。
 * ⚖️ **重み付きポジティブ・ネガティブプリセット対応 ＆ デフォルト刷新:** プレビュー欄で整形した `(worst quality, bad quality:1.2)` などのカッコ・重み付き表現を破壊せずそのままプリセット登録・展開・ソートできるように改善。デフォルトプリセット名を **`REED XXX illustrious SDXL`** に統一し、ネガティブの初期値も推奨29タグ構成（順序・重み付き厳守）へ更新しました。
 * ✨ **新カテゴリ「`6. 性格(Personality)`」新設（公式42カテゴリ＋ユーザー辞書）:** 表情カテゴリからキャラクターの性格を表す6タグ（`calm`, `serious`, `confident`, `dignified`, `innocent`, `seductive`）を独立抽出し、Stable Diffusionが理解しやすい「関係性」直後の位置へ配置。Cockpit階層ソート（42カテゴリ準拠）およびGacha! AIプロンプト構成順も連動更新しました。
-* 🏷️ **タグ辞書拡充 ＆ スペース表記統一（+32件追加・全1,775件）:** `tags.db` に32件の新規タグを追加し、`pussy juice drip` を `体液(Body fluids)` カテゴリへ移動するとともに、`1 girl, solo` → `1girl, solo`、`2 girls` → `2girls` のスペース除去をタグ辞書およびサンプルプロンプト全15件へ反映しました。詳細は [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) をご覧ください。
+* 🏷️ **タグ辞書拡充 ＆ スペース表記統一（+32件追加・全1,775件）:** `tags.db` に32件の新規タグを追加し、`pussy juice drip` を `体液(Body fluids)` カテゴリへ移動するとともに、`1 girl, solo` → `1girl, solo`、`2 girls` → `2girls` のスペース除去をタグ辞書およびサンプルプロンプト全15件へ反映しました。詳細は [`docs/New_Tags_v5.4.0.pdf`](docs/New_Tags_v5.4.0.pdf) をご覧ください（v5.4.1でもDB構成は同一）。
 ---
 
-# ■ KENZEN SeaArt Helper マニュアル（v5.4.0）
+# ■ KENZEN SeaArt Helper マニュアル（v5.4.1）
 
-_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.4.0.pdf)_
+_オフラインマニュアルは [こちらからダウンロードして下さい。](docs/KENZEN_SeaArt_Helper_Manual_v5.4.1.pdf)_
 
 **要約：SeaArt及びStable Diffusionでの、NSFW・高精度プロンプト構築と管理に特化したスタンドアロンデスクトップツールです。SQLiteによる42カテゴリの辞書マトリクス、WebUI / SeaArtへのワンクリック直接転送、LoRA鍛冶場、Google Gemini APIによるAIガチャ錬成を搭載しています。**
 
@@ -509,7 +513,7 @@ _オフラインマニュアルは [こちらからダウンロードして下�
 <a id = "ja_2-2"></a>
 ### 2-2. 「Positive」タブ（ポジティブプロンプト管理）
 
-![Positive_tab](images/Positive_tab_20260907.jpg)
+![Positive_tab](images/Positive_tab_20270101.jpg)
 
 AIの描写クオリティを底上げするポジティブタグの管理画面です。
 
@@ -524,7 +528,7 @@ AIの描写クオリティを底上げするポジティブタグの管理画面
 <a id = "ja_2-3"></a>
 ### 2-3. 「Negative」タブ（絶許ブラックリスト）
 
-![Negative_tab](images/Negative_tab_20260907.jpg)
+![Negative_tab](images/Negative_tab_20270101.jpg)
 
 破綻や不要な要素を排除するネガティブプロンプトの管理画面です。
 
@@ -538,7 +542,7 @@ AIの描写クオリティを底上げするポジティブタグの管理画面
 <a id = "ja_2-4"></a>
 ### 2-4. 「LoRA」タブ（LoRAの鍛冶場＆金庫）
 
-![LoRA_tab](images/LoRA_tab_20260907.jpg)
+![LoRA_tab](images/LoRA_tab_20270101.jpg)
 
 LoRAタグ `<lora:name:strength>` とトリガーワードの組み合わせを完全掌握する専用タブです。
 
@@ -559,7 +563,7 @@ LoRAタグ `<lora:name:strength>` とトリガーワードの組み合わせを�
 <a id = "ja_2-5"></a>
 ### 2-5. 「Favorites」タブ（性癖の金庫室）
 
-![Favorites_tab](images/Favorites_tab_20260823.jpg)
+![Favorites_tab](images/Favorites_tab_20270101.jpg)
 
 完成した傑作プロンプトを整理・保存・活用するデータベースです。
 
@@ -574,7 +578,7 @@ LoRAタグ `<lora:name:strength>` とトリガーワードの組み合わせを�
 <a id = "ja_2-6"></a>
 ### 2-6. 「Gacha!」タブ（AIお任せ・プロンプト錬成）
 
-![Gacha_tab](images/Gacha_tab_20260823.jpg)
+![Gacha_tab](images/Gacha_tab_20270101.jpg)
 
 Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ `gemini-3.5-flash-lite` へ自動フォールバック）によるAIプロンプト自動生成機能です。
 
@@ -589,7 +593,7 @@ Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ
 <a id = "ja_2-7"></a>
 ### 2-7. 「Mobile Memo」タブ（モバイルメモ管理）
 
-![MobileMemo_tab](images/MobileMemo_tab_20260823.jpg)
+![MobileMemo_tab](images/MobileMemo_tab_20270101.jpg)
 
 外出先でスマホ版HTMLに書き留めたアイデアを母艦に取り込みます。
 
@@ -605,11 +609,11 @@ Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ
 <a id = "ja_2-8"></a>
 ### 2-8. 「IO / Settings」タブ（設定・バックアップ管理）
 
-![IO_tab](images/io_tab_20260823.jpg)
+![IO_tab](images/io_tab_20270101.jpg)
 
 全データの保全とメンテナンスを一括で行う管理センターです。
 
-* **7項目の個別バックアップ & リストア:** Positive Presets / Negative Stock / Negative Presets / LoRA Base Data / LoRA Presets / Favorites / Mobile Memo をチェックボックスで個別指定可能。
+* **8項目の個別バックアップ & リストア:** Positive Stock / Positive Presets / Negative Stock / Negative Presets / LoRA Base Data / LoRA Presets / Favorites / Mobile Memo をチェックボックスで個別指定可能（マージ時はストックの並び順も保持）。
 * **マージ（追加）と上書きの選択:** 既存設定を活かしたまま追加合流させるか、完全に置き換えるかを選択可能。
 * **⚠️ NUKE! (All Reset):** 全設定、プリセット、UIフィールドを完全初期化（工場出荷状態に戻す）。
 
@@ -618,7 +622,7 @@ Google Gemini API（通常 `gemini-3.8-flash`、HTTP `429`/`503` 発生時のみ
 <a id = "ja_3"></a>
 ## 3. モバイル版HTML ＆ ブックマークレット
 
-![Mobile_html](images/mobile_20260823.jpg)
+![Mobile_html](images/mobile_html_20270101.jpg)
 
 * **`KENZEN_Mobile.html`:** `KENZEN_Mobile` フォルダに同梱。スマホのブラウザで開くことで、外出先でもFavoritesの閲覧や新規メモの作成が可能です。
 * **`KENZEN_GetURL_BM.txt` (ブックマークレット):** スマホでSeaArtのLoRAページを閲覧中に起動すると、そのLoRAのハッシュ値を瞬時に抽出・コピーできます。
@@ -658,9 +662,9 @@ KENZEN SeaArt Helper のソースコードには MIT License が適用されま�
 
 警告やハッシュの不一致がある場合は、実行を保留し、入手元、対象ファイル、検出内容、署名情報を確認してください。警告が出たことだけを理由に、除外登録や保護機能の回避を推奨するものではありません。
 
-### ダウンロード後の検証（v5.4.0）
+### ダウンロード後の検証（v5.4.1）
 
-実行前に、[v5.4.0の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.0)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
+実行前に、[v5.4.1の検証情報](https://github.com/tmhtdst0508-ux/KENZEN-SeaArt-Helper/releases/tag/v5.4.1)に従い、①ZIPのSHA-256、②展開後EXEのSHA-256、③そのEXEハッシュのVirusTotalレポート、④Windowsでの署名状態・署名者を確認してください。ZIP digestはアーカイブ全体の値で、EXEのハッシュや署名ではありません。ZIP内EXEと公開EXEハッシュの対応、および署名の有効性は未確認です。ハッシュ一致・未検出は安全性の保証ではありません。不一致や警告がある場合は実行を保留してください。
 
 
 **さあ、進化した独立コックピットで、良きKENZENなるAIライフを！😊**

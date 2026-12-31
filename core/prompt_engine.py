@@ -1,5 +1,5 @@
 """
-Prompt Engine for KENZEN SeaArt Helper v5.4.0
+Prompt Engine for KENZEN SeaArt Helper v5.4.1
 Handles prompt cleaning (standardizing comma spacing, clean BREAK lines),
 category hierarchy sorting with Base Positive (score 0.0), LoRA triggers (score 0.5),
 Dynamic Prompts wrapping ({A | B | C}), weight formatting, and undo history.
@@ -54,6 +54,14 @@ def sanitize_sd_prompt(raw_text: str) -> str:
     # 3. Strip invisible and control characters
     text = re.sub(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
 
+    # Protect <lora:...> tags intact so model filenames containing symbols (+, #, &, !, etc.) are never altered
+    lora_placeholders: List[str] = []
+    def _stash_lora(match: re.Match) -> str:
+        idx = len(lora_placeholders)
+        lora_placeholders.append(match.group(0))
+        return f"__KENZEN_LORA_TAG_{idx}__"
+    text = re.sub(r"<lora:[^>]+>", _stash_lora, text, flags=re.IGNORECASE)
+
     # 4. Remove all dangerous / buggy characters (both half-width and remaining full-width)
     # Target: ?, !, @, /, \, ", `, ^, ~, *, +, &, %, $, #, ;, ￥, etc.
     # Note: Preserves ' (apostrophe/single quote) for English tags (e.g. bird's-eye view, bird eye's view, men's clothes)
@@ -83,7 +91,10 @@ def sanitize_sd_prompt(raw_text: str) -> str:
         if l:
             cleaned_lines.append(l)
 
-    return "\n".join(cleaned_lines)
+    result = "\n".join(cleaned_lines)
+    for idx, original_lora in enumerate(lora_placeholders):
+        result = result.replace(f"__KENZEN_LORA_TAG_{idx}__", original_lora)
+    return result
 
 
 def sanitize_api_key(raw_key: str) -> str:

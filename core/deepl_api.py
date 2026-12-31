@@ -1,5 +1,5 @@
 """
-DeepL API Client for KENZEN SeaArt Helper v5.4.0
+DeepL API Client for KENZEN SeaArt Helper v5.4.1
 Provides Free/Pro endpoint auto-switching, error diagnostics,
 and PySide6 QThread worker for smooth, non-blocking UI integration.
 """
@@ -49,7 +49,7 @@ class DeepLAPI:
         endpoint = self.get_endpoint()
         headers = {
             "Authorization": f"DeepL-Auth-Key {self.api_key}",
-            "User-Agent": "KENZEN-SeaArt-Helper/5.4.0"
+            "User-Agent": "KENZEN-SeaArt-Helper/5.4.1"
         }
         data = {
             "text": [clean_text],

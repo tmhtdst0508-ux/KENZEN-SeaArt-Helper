@@ -1,5 +1,5 @@
 """
-Gemini API Client for KENZEN SeaArt Helper v5.4.0
+Gemini API Client for KENZEN SeaArt Helper v5.4.1
 AI-powered Gacha prompt generation using Google Gemini API with exact VBA system prompt,
 primary model gemini-3.8-flash with automatic fallback to gemini-3.5-flash-lite on HTTP 429/503,
 3-level Surprise Me vocabulary injection, and error diagnostics.

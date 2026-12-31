@@ -1,7 +1,8 @@
 """
-IO / Settings Tab for KENZEN SeaArt Helper v5.4.0
+IO / Settings Tab for KENZEN SeaArt Helper v5.4.1
 Faithfully recreates VBA v4.2.0 Export (Backup) and Import (Restore) layout
-with 7 items, Merge vs Overwrite modes, 50-item Favorites salvage, and clean About box.
+with 8 items (including independent Positive Stock), Merge vs Overwrite modes,
+50-item Favorites salvage, and clean About box.
 """
 
 import os
@@ -44,31 +45,34 @@ class TabIO(QWidget):
         exp_grid = QGridLayout()
         exp_grid.setSpacing(8)
 
+        self.exp_chk_pos_stock = QCheckBox("Positive Stock")
+        self.exp_chk_pos_stock.setChecked(True)
         self.exp_chk_pos_pre = QCheckBox("Positive Presets")
         self.exp_chk_pos_pre.setChecked(True)
+
         self.exp_chk_nega_stock = QCheckBox("Negative Stock")
         self.exp_chk_nega_stock.setChecked(True)
-
         self.exp_chk_nega_pre = QCheckBox("Negative Presets")
         self.exp_chk_nega_pre.setChecked(True)
+
         self.exp_chk_lora_base = QCheckBox("LoRA Base Data")
         self.exp_chk_lora_base.setChecked(True)
-
         self.exp_chk_lora_pre = QCheckBox("LoRA Presets")
         self.exp_chk_lora_pre.setChecked(True)
+
         self.exp_chk_fav = QCheckBox("Favorites")
         self.exp_chk_fav.setChecked(True)
-
         self.exp_chk_memo = QCheckBox("Mobile Memo")
         self.exp_chk_memo.setChecked(True)
 
-        exp_grid.addWidget(self.exp_chk_pos_pre, 0, 0)
-        exp_grid.addWidget(self.exp_chk_nega_stock, 0, 1)
-        exp_grid.addWidget(self.exp_chk_nega_pre, 1, 0)
-        exp_grid.addWidget(self.exp_chk_lora_base, 1, 1)
-        exp_grid.addWidget(self.exp_chk_lora_pre, 2, 0)
-        exp_grid.addWidget(self.exp_chk_fav, 2, 1)
-        exp_grid.addWidget(self.exp_chk_memo, 3, 0)
+        exp_grid.addWidget(self.exp_chk_pos_stock, 0, 0)
+        exp_grid.addWidget(self.exp_chk_pos_pre, 0, 1)
+        exp_grid.addWidget(self.exp_chk_nega_stock, 1, 0)
+        exp_grid.addWidget(self.exp_chk_nega_pre, 1, 1)
+        exp_grid.addWidget(self.exp_chk_lora_base, 2, 0)
+        exp_grid.addWidget(self.exp_chk_lora_pre, 2, 1)
+        exp_grid.addWidget(self.exp_chk_fav, 3, 0)
+        exp_grid.addWidget(self.exp_chk_memo, 3, 1)
         exp_layout.addLayout(exp_grid)
 
         exp_layout.addStretch()
@@ -98,31 +102,34 @@ class TabIO(QWidget):
         imp_grid = QGridLayout()
         imp_grid.setSpacing(8)
 
+        self.imp_chk_pos_stock = QCheckBox("Positive Stock")
+        self.imp_chk_pos_stock.setChecked(True)
         self.imp_chk_pos_pre = QCheckBox("Positive Presets")
         self.imp_chk_pos_pre.setChecked(True)
+
         self.imp_chk_nega_stock = QCheckBox("Negative Stock")
         self.imp_chk_nega_stock.setChecked(True)
-
         self.imp_chk_nega_pre = QCheckBox("Negative Presets")
         self.imp_chk_nega_pre.setChecked(True)
+
         self.imp_chk_lora_base = QCheckBox("LoRA Base Data")
         self.imp_chk_lora_base.setChecked(True)
-
         self.imp_chk_lora_pre = QCheckBox("LoRA Presets")
         self.imp_chk_lora_pre.setChecked(True)
+
         self.imp_chk_fav = QCheckBox("Favorites")
         self.imp_chk_fav.setChecked(True)
-
         self.imp_chk_memo = QCheckBox("Mobile Memo")
         self.imp_chk_memo.setChecked(True)
 
-        imp_grid.addWidget(self.imp_chk_pos_pre, 0, 0)
-        imp_grid.addWidget(self.imp_chk_nega_stock, 0, 1)
-        imp_grid.addWidget(self.imp_chk_nega_pre, 1, 0)
-        imp_grid.addWidget(self.imp_chk_lora_base, 1, 1)
-        imp_grid.addWidget(self.imp_chk_lora_pre, 2, 0)
-        imp_grid.addWidget(self.imp_chk_fav, 2, 1)
-        imp_grid.addWidget(self.imp_chk_memo, 3, 0)
+        imp_grid.addWidget(self.imp_chk_pos_stock, 0, 0)
+        imp_grid.addWidget(self.imp_chk_pos_pre, 0, 1)
+        imp_grid.addWidget(self.imp_chk_nega_stock, 1, 0)
+        imp_grid.addWidget(self.imp_chk_nega_pre, 1, 1)
+        imp_grid.addWidget(self.imp_chk_lora_base, 2, 0)
+        imp_grid.addWidget(self.imp_chk_lora_pre, 2, 1)
+        imp_grid.addWidget(self.imp_chk_fav, 3, 0)
+        imp_grid.addWidget(self.imp_chk_memo, 3, 1)
         imp_layout.addLayout(imp_grid)
 
         # Import Mode Frame (Merge vs Overwrite)
@@ -176,7 +183,7 @@ class TabIO(QWidget):
         info_layout.setContentsMargins(12, 10, 12, 10)
         info_layout.setSpacing(4)
 
-        lbl_app = QLabel("<b>KENZEN SeaArt Helper v5.4.0 (Python Edition)</b> — Stable Diffusion Prompt Engineering Assistant")
+        lbl_app = QLabel("<b>KENZEN SeaArt Helper v5.4.1 (Python Edition)</b> — Stable Diffusion Prompt Engineering Assistant")
         lbl_app.setStyleSheet("color: #1E293B; font-size: 12px;")
         info_layout.addWidget(lbl_app)
 
@@ -197,38 +204,54 @@ class TabIO(QWidget):
         layout.addWidget(info_box)
 
     def on_export_check_all(self):
-        all_checked = all([
-            self.exp_chk_pos_pre.isChecked(), self.exp_chk_nega_stock.isChecked(),
-            self.exp_chk_nega_pre.isChecked(), self.exp_chk_lora_base.isChecked(),
-            self.exp_chk_lora_pre.isChecked(), self.exp_chk_fav.isChecked(),
-            self.exp_chk_memo.isChecked()
-        ])
-        new_state = not all_checked
-        self.exp_chk_pos_pre.setChecked(new_state)
-        self.exp_chk_nega_stock.setChecked(new_state)
-        self.exp_chk_nega_pre.setChecked(new_state)
-        self.exp_chk_lora_base.setChecked(new_state)
-        self.exp_chk_lora_pre.setChecked(new_state)
-        self.exp_chk_fav.setChecked(new_state)
-        self.exp_chk_memo.setChecked(new_state)
+        chks = [
+            self.exp_chk_pos_stock, self.exp_chk_pos_pre,
+            self.exp_chk_nega_stock, self.exp_chk_nega_pre,
+            self.exp_chk_lora_base, self.exp_chk_lora_pre,
+            self.exp_chk_fav, self.exp_chk_memo
+        ]
+        new_state = not all(c.isChecked() for c in chks)
+        for c in chks:
+            c.setChecked(new_state)
 
     def on_import_check_all(self):
-        all_checked = all([
-            self.imp_chk_pos_pre.isChecked(), self.imp_chk_nega_stock.isChecked(),
-            self.imp_chk_nega_pre.isChecked(), self.imp_chk_lora_base.isChecked(),
-            self.imp_chk_lora_pre.isChecked(), self.imp_chk_fav.isChecked(),
-            self.imp_chk_memo.isChecked()
-        ])
-        new_state = not all_checked
-        self.imp_chk_pos_pre.setChecked(new_state)
-        self.imp_chk_nega_stock.setChecked(new_state)
-        self.imp_chk_nega_pre.setChecked(new_state)
-        self.imp_chk_lora_base.setChecked(new_state)
-        self.imp_chk_lora_pre.setChecked(new_state)
-        self.imp_chk_fav.setChecked(new_state)
-        self.imp_chk_memo.setChecked(new_state)
+        chks = [
+            self.imp_chk_pos_stock, self.imp_chk_pos_pre,
+            self.imp_chk_nega_stock, self.imp_chk_nega_pre,
+            self.imp_chk_lora_base, self.imp_chk_lora_pre,
+            self.imp_chk_fav, self.imp_chk_memo
+        ]
+        new_state = not all(c.isChecked() for c in chks)
+        for c in chks:
+            c.setChecked(new_state)
 
     def on_export_config(self):
+        export_data = {}
+        if self.exp_chk_fav.isChecked():
+            export_data["Favorites"] = self.config.get_favorites()
+        if self.exp_chk_lora_base.isChecked():
+            export_data["LoRAData"] = self.config.get_lora_list()
+        if self.exp_chk_lora_pre.isChecked():
+            export_data["LoRAPresets"] = self.config.get_lora_presets()
+        if self.exp_chk_pos_stock.isChecked():
+            export_data["PositiveStock"] = self.config.get_positive_stock()
+        if self.exp_chk_pos_pre.isChecked():
+            export_data["PositivePresets"] = self.config.get_positive_presets()
+        if self.exp_chk_nega_pre.isChecked():
+            export_data["NegativePresets"] = self.config.get_negative_presets()
+        if self.exp_chk_nega_stock.isChecked():
+            export_data["NegativeStock"] = self.config.get_negative_stock()
+        if self.exp_chk_memo.isChecked():
+            export_data["MobileMemos"] = self.config.get_mobile_memos()
+
+        if not export_data:
+            QMessageBox.warning(
+                self,
+                "注意 / Warning",
+                "エクスポートする項目を1つ以上選択してください。\nPlease select at least one item to export."
+            )
+            return
+
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         default_filename = f"KENZEN_Backup_{timestamp}.json"
 
@@ -240,23 +263,6 @@ class TabIO(QWidget):
         )
         if not fname:
             return
-
-        export_data = {}
-        if self.exp_chk_fav.isChecked():
-            export_data["Favorites"] = self.config.get_favorites()
-        if self.exp_chk_lora_base.isChecked():
-            export_data["LoRAData"] = self.config.get_lora_list()
-        if self.exp_chk_lora_pre.isChecked():
-            export_data["LoRAPresets"] = self.config.get_lora_presets()
-        if self.exp_chk_pos_pre.isChecked():
-            export_data["PositivePresets"] = self.config.get_positive_presets()
-            export_data["PositiveStock"] = self.config.get_positive_stock()
-        if self.exp_chk_nega_pre.isChecked():
-            export_data["NegativePresets"] = self.config.get_negative_presets()
-        if self.exp_chk_nega_stock.isChecked():
-            export_data["NegativeStock"] = self.config.get_negative_stock()
-        if self.exp_chk_memo.isChecked():
-            export_data["MobileMemos"] = self.config.get_mobile_memos()
 
         try:
             with open(fname, "w", encoding="utf-8") as f:
@@ -362,27 +368,34 @@ class TabIO(QWidget):
                     self.config.data["LoRAPresets"] = normalized["LoRAPresets"]
                     import_summary.append(f"• LoRA Presets: {len(normalized['LoRAPresets'])} 件")
 
-            # 4. Positive Presets & Stock
-            if self.imp_chk_pos_pre.isChecked():
-                if "PositivePresets" in normalized:
-                    if is_merge:
-                        curr_pos = self.config.get_positive_presets()
-                        curr_pos.update(normalized["PositivePresets"])
-                        self.config.data["PositivePresets"] = curr_pos
-                    else:
-                        self.config.data["PositivePresets"] = normalized["PositivePresets"]
-                    import_summary.append(f"• Positive Presets: {len(normalized.get('PositivePresets', {}))} 件")
+            # 4. Positive Presets & Stock (independent controls, order-preserving merge)
+            if self.imp_chk_pos_pre.isChecked() and "PositivePresets" in normalized:
+                if is_merge:
+                    curr_pos = self.config.get_positive_presets()
+                    curr_pos.update(normalized["PositivePresets"])
+                    self.config.data["PositivePresets"] = curr_pos
+                else:
+                    self.config.data["PositivePresets"] = normalized["PositivePresets"]
+                import_summary.append(f"• Positive Presets: {len(normalized['PositivePresets'])} 件")
 
-                if "PositiveStock" in normalized:
-                    if is_merge:
-                        curr_stock = set(self.config.get_positive_stock())
-                        curr_stock.update(normalized["PositiveStock"])
-                        self.config.data["PositiveStock"] = list(curr_stock)
-                    else:
-                        self.config.data["PositiveStock"] = normalized["PositiveStock"]
-                    import_summary.append(f"• Positive Stock: {len(normalized.get('PositiveStock', []))} 件")
+            if self.imp_chk_pos_stock.isChecked() and "PositiveStock" in normalized:
+                if is_merge:
+                    curr_stock = list(self.config.get_positive_stock())
+                    seen_p = {str(x).strip().lower() for x in curr_stock}
+                    added_p = 0
+                    for item in normalized["PositiveStock"]:
+                        tok = str(item).strip()
+                        if tok and tok.lower() not in seen_p:
+                            curr_stock.append(tok)
+                            seen_p.add(tok.lower())
+                            added_p += 1
+                    self.config.data["PositiveStock"] = curr_stock
+                    import_summary.append(f"• Positive Stock: {added_p} 件 (Total: {len(curr_stock)})")
+                else:
+                    self.config.data["PositiveStock"] = normalized["PositiveStock"]
+                    import_summary.append(f"• Positive Stock: {len(normalized['PositiveStock'])} 件")
 
-            # 5. Negative Presets & Stock
+            # 5. Negative Presets & Stock (order-preserving merge)
             if self.imp_chk_nega_pre.isChecked() and "NegativePresets" in normalized:
                 if is_merge:
                     curr_nega = self.config.get_negative_presets()
@@ -394,12 +407,20 @@ class TabIO(QWidget):
 
             if self.imp_chk_nega_stock.isChecked() and "NegativeStock" in normalized:
                 if is_merge:
-                    curr_n_stock = set(self.config.get_negative_stock())
-                    curr_n_stock.update(normalized["NegativeStock"])
-                    self.config.data["NegativeStock"] = list(curr_n_stock)
+                    curr_n_stock = list(self.config.get_negative_stock())
+                    seen_n = {str(x).strip().lower() for x in curr_n_stock}
+                    added_n = 0
+                    for item in normalized["NegativeStock"]:
+                        tok = str(item).strip()
+                        if tok and tok.lower() not in seen_n:
+                            curr_n_stock.append(tok)
+                            seen_n.add(tok.lower())
+                            added_n += 1
+                    self.config.data["NegativeStock"] = curr_n_stock
+                    import_summary.append(f"• Negative Stock: {added_n} 件 (Total: {len(curr_n_stock)})")
                 else:
                     self.config.data["NegativeStock"] = normalized["NegativeStock"]
-                import_summary.append(f"• Negative Stock: {len(normalized['NegativeStock'])} 件")
+                    import_summary.append(f"• Negative Stock: {len(normalized['NegativeStock'])} 件")
 
             # 6. Mobile Memos
             if self.imp_chk_memo.isChecked() and "MobileMemos" in normalized:

@@ -1,5 +1,5 @@
 ================================================================================
-KENZEN SeaArt Helper v5.4.0 - Direct Prompt Bridge (KENZEN_js)
+KENZEN SeaArt Helper v5.4.1 - Direct Prompt Bridge (KENZEN_js)
 使用方法ガイド / How to Use Guide (日本語 & English)
 ================================================================================
 
@@ -52,7 +52,7 @@ SeaArt（seaart.ai / seaart.me）の入力欄へ直接流し込むことがで�
 
 --------------------------------------------------------------------------------
 ■ 手順 3：使い方（ワンクリック直接転送）
-1. KENZEN SeaArt Helper v5.4.0 を起動します。
+1. KENZEN SeaArt Helper v5.4.1 を起動します。
    （起動と同時にローカル連携サーバー `127.0.0.1:17865` が自動待機します）
 2. ブラウザで Stable Diffusion WebUI または SeaArt の画像生成画面を開きます。
    ※ 初回のみ、Tampermonkey から「127.0.0.1 へのアクセス許可」を求める画面が
@@ -139,7 +139,7 @@ Install one of the extensions below from the official store for your browser
 
 --------------------------------------------------------------------------------
 ■ Step 3: How to Use (1-Click Direct Transfer)
-1. Launch KENZEN SeaArt Helper v5.4.0.
+1. Launch KENZEN SeaArt Helper v5.4.1.
    (The local loopback bridge `127.0.0.1:17865` starts automatically.)
 2. Open Stable Diffusion WebUI or SeaArt in your browser.
    * On first run, if Tampermonkey prompts to allow cross-origin access to

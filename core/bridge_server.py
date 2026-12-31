@@ -1,5 +1,5 @@
 """
-Local Browser Bridge Server for KENZEN SeaArt Helper v5.4.0
+Local Browser Bridge Server for KENZEN SeaArt Helper v5.4.1
 Runs a lightweight loopback-only (127.0.0.1) HTTP server so the companion
 userscript (KENZEN_js/kenzen_bridge.user.js) running in Chromium or Firefox
 can receive Positive + Negative prompts with a single click and inject them
@@ -33,7 +33,7 @@ class PromptBridgeServer:
         self,
         host: str = DEFAULT_BRIDGE_HOST,
         port: int = DEFAULT_BRIDGE_PORT,
-        app_version: str = "5.4.0",
+        app_version: str = "5.4.1",
         on_ack: Optional[Callable[[int, str, bool, bool, bool, bool, str], None]] = None,
     ):
         self.host = host
